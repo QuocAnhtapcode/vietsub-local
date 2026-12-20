@@ -1,0 +1,365 @@
+#studio {
+  width: min(1250px, 97vw);
+  max-width: none;
+  max-height: 96dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+  color: var(--ink);
+}
+#studio[open] {
+  display: flex;
+  flex-direction: column;
+}
+#studio [hidden] {
+  display: none !important;
+}
+#studio button {
+  white-space: normal;
+}
+#studio [disabled] {
+  cursor: default;
+}
+#studio .studioHead,
+#studio .studioFoot {
+  padding: 14px 22px;
+  gap: 12px;
+}
+#studio .studioHead {
+  border-bottom: 1px solid var(--line);
+}
+#sourceName {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+#studio .studioFoot {
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+  background: var(--bg);
+}
+#studio .studioFoot label {
+  margin-right: auto;
+}
+.studioGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.26fr) minmax(375px, 1fr);
+  min-height: 0;
+  overflow: auto;
+}
+.monitor,
+.settings {
+  padding: 18px 22px;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.monitor {
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+}
+#stage {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: #091818;
+  aspect-ratio: 16/9;
+  border-radius: 10px;
+  isolation: isolate;
+}
+#stage > video,
+#sampleBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#liveText {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  line-height: 1.2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  paint-order: stroke fill;
+  text-align: center;
+  color: white;
+  font-weight: 700;
+}
+#clip {
+  background: #091818;
+}
+.transport {
+  margin: 10px 0 14px;
+  gap: 9px;
+}
+#timeRead {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#scrub {
+  min-width: 60px;
+  flex: 1;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--main);
+  cursor: pointer;
+}
+#processing {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+#renderProgress {
+  accent-color: var(--main);
+  flex: 1;
+  min-width: 0;
+  height: 12px;
+}
+#jobMessage,
+#launchHint,
+#folder {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#jobMessage:not(:empty) {
+  margin-top: 10px;
+}
+#jobMessage {
+  font-weight: 600;
+  color: var(--main);
+  white-space: pre-wrap;
+}
+#jobMessage.problem {
+  color: var(--warn);
+}
+#launchHint {
+  background: var(--warn-bg);
+  color: var(--ink);
+  border-radius: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+}
+#revealFile {
+  margin-top: 7px;
+}
+#exportFields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+#formats {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+#formats button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+}
+#formats button::before {
+  content: '';
+  grid-row: 1 / 3;
+  width: 35px;
+  height: 33px;
+}
+#formats [aria-pressed='true']::before {
+  background: var(--main);
+}
+#formats button span {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+}
+#formats [aria-pressed='true'] {
+  background: var(--sel);
+  border-color: var(--main);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--main);
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 13px;
+  align-items: end;
+}
+#studio .options {
+  margin-top: 10px;
+}
+#studio .options label,
+#studio .options .row {
+  margin: 0;
+  min-width: 0;
+}
+#studio :is(input:not([type='checkbox'], [type='range']), select) {
+  width: 100%;
+  display: block;
+  min-width: 0;
+  padding: 7px 12px;
+}
+#studio #resultName {
+  flex: 1;
+}
+#studio .options select,
+#studio .options input:not([type='checkbox']) {
+  height: 40px;
+  margin-top: 4px;
+}
+#studio .options > .row {
+  align-self: center;
+}
+#studio .check {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+}
+#studio .check input {
+  accent-color: var(--main);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex-shrink: 0;
+}
+#studio .colors {
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+#studio .colors label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+#studio .colors input {
+  cursor: pointer;
+  margin: 0;
+  padding: 2px;
+  min-width: 30px;
+  max-width: 50px;
+}
+#modeHelp {
+  margin-top: 10px;
+}
+#studio details {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+#studio summary {
+  font-size: 15px;
+}
+
+#destRow {
+  flex-wrap: nowrap;
+}
+#folder {
+  flex: 1;
+  color: var(--mute);
+}
+#finish {
+  min-width: 120px;
+}
+#studio :disabled {
+  opacity: 0.6;
+}
+#stage {
+  width: min(100%, calc(var(--ratio, 1.77778) * clamp(240px, 95dvh - 428px, 445px)));
+  margin-inline: auto;
+}
+@media (min-width: 901px) {
+  .monitor {
+    scrollbar-gutter: stable;
+  }
+  .settings {
+    scrollbar-gutter: stable;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  #studio .studioHead,
+  #studio .studioFoot {
+    padding-block: 9px;
+  }
+  .monitor {
+    padding-top: 12px;
+  }
+  .transport {
+    margin: 7px 0;
+  }
+}
+@media (max-width: 900px) {
+  .studioGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .monitor,
+  .settings {
+    overflow: visible;
+    border-right: 0;
+    padding: 14px;
+  }
+  #studio .studioHead,
+  #studio .studioFoot {
+    padding: 10px 14px;
+  }
+  #sourceName {
+    max-width: 52vw;
+    font-size: 13px;
+  }
+  #studio .studioHead > div:first-child {
+    flex: 1;
+  }
+  #studio .studioFoot {
+    gap: 8px;
+  }
+  #finishNote {
+    max-width: 50vw;
+  }
+}
+@media (max-width: 520px) {
+  #studio .options .row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #studio .check {
+    font-size: 13px;
+  }
+  #studio .options {
+    gap: 9px;
+  }
+  #studio .options input,
+  #studio .options select {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  #studio .transport {
+    gap: 6px;
+  }
+  #timeRead {
+    order: 4;
+    width: 100%;
+  }
+  #studio details small {
+    float: none;
+    display: block;
+  }
+  #studio .studioFoot label {
+    width: 100%;
+  }
+  #finishNote {
+    flex: 1;
+    max-width: none;
+    font-size: 13px;
+  }
+}

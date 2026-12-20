@@ -1,0 +1,6 @@
+faster-whisper==1.2.1
+ctranslate2==4.9.4
+imageio-ffmpeg==0.8.2
+huggingface-hub==2.8.0
+nvidia-cudnn-cu12==9.29.0.40
+numpy==2.5.5

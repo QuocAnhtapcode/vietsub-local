@@ -1,0 +1,1296 @@
+/* The app as a cinema: the film on its screen, seats for the steps and the progress.
+   Every colour has a light and a dark value here, and is named everywhere else. */
+@font-face {
+  font-family: Archivo;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/archivo-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C4, U+2113;
+}
+@font-face {
+  font-family: Archivo;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/archivo-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: Archivo;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/archivo-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root {
+  color-scheme: light dark;
+  scrollbar-color: var(--seat) transparent;
+  --bg: light-dark(#eef1fb, #0b1024);
+  --card: light-dark(#ffffff, #161d3a);
+  --soft: light-dark(#f5f7fe, #101733);
+  --sel: light-dark(#dfe6ff, #26325f);
+  --ink: light-dark(#16203f, #eef1fb);
+  --mute: light-dark(#4f5a7c, #a7b1d3);
+  --line: light-dark(#c9d2ec, #323e6e);
+  --main: light-dark(#2748c9, #9db2ff);
+  --main-hover: light-dark(#1b379f, #b9c8ff);
+  --on-main: light-dark(#ffffff, #0b1024);
+  --seat: light-dark(#b3bfe6, #323e72);
+  --warn: light-dark(#b93620, #ff9a82);
+  --warn-bg: light-dark(#fdebe5, #3a1f2a);
+  --spill: light-dark(#dbe2f8, #222e5e);
+  --shade: light-dark(#16203f99, #030613b3);
+  --screen: #131f40;
+  --chair: url(seat.svg);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.45 Archivo,
+    'Segoe UI',
+    sans-serif;
+}
+main {
+  max-width: 1720px;
+  margin: auto;
+  padding: 0 32px 24px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+h3 {
+  font-size: 17px;
+}
+.top,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.top {
+  justify-content: space-between;
+}
+.note,
+small {
+  color: var(--mute);
+  font-size: 14px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 20px;
+  min-width: 0;
+}
+button,
+select,
+input,
+textarea {
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  max-width: 100%;
+}
+button,
+select,
+input:not([type='checkbox'], [type='range'], [type='color']) {
+  min-height: 40px;
+}
+button {
+  border-radius: 99px;
+  padding: 8px 15px;
+  white-space: nowrap;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  background: var(--sel);
+}
+.primary {
+  background: var(--main);
+  color: var(--on-main);
+  border-color: var(--main);
+}
+.primary:hover {
+  background: var(--main-hover);
+  border-color: var(--main-hover);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  line-height: 1.4;
+}
+::placeholder {
+  color: var(--mute);
+  opacity: 1;
+}
+input[type='range'],
+progress {
+  accent-color: var(--main);
+}
+/* Drawn here, because the browser's own dark checkbox is a brownish grey. */
+input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  border: 1.5px solid var(--mute);
+  border-radius: 5px;
+  cursor: pointer;
+}
+input[type='checkbox']:checked {
+  background: var(--main);
+  border-color: var(--main);
+}
+input[type='checkbox']:checked::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  background: var(--on-main);
+  clip-path: polygon(0 52%, 14% 38%, 37% 61%, 85% 10%, 100% 24%, 37% 89%);
+}
+:is(button, select, input, textarea, summary, .original):focus-visible {
+  outline: 3px solid var(--main);
+  outline-offset: 2px;
+}
+label,
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+label.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.warning {
+  color: var(--warn);
+}
+.foot {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+/* A chair seen from behind. The drawing is a mask, so it takes any colour of the theme. */
+.seats,
+#brand::before,
+#steps li::before,
+#workSeats i,
+#formats button::before {
+  background: var(--seat);
+  mask: var(--chair) center / contain no-repeat;
+}
+.seats {
+  height: 90px;
+  mask: var(--chair) left top / 32px 30px round space;
+}
+
+/* ---- Head of the page */
+#top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0;
+}
+#brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  font-size: 20px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#brand::before {
+  content: '';
+  width: 35px;
+  height: 33px;
+  margin: 0 -4px;
+  background: var(--main);
+}
+#project {
+  width: 260px;
+  text-overflow: ellipsis;
+}
+#themeToggle {
+  width: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.moon {
+  fill: var(--ink);
+}
+.sun {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.dark .moon,
+#themeToggle:not(.dark) .sun {
+  display: none;
+}
+
+/* ---- Where things stand, and the one button that comes next */
+#flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  min-height: 80px;
+  padding: 12px 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#flowTitle {
+  font-size: 21px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#steps {
+  display: flex;
+  align-items: flex-end;
+  gap: 46px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--mute);
+}
+#steps li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+#steps li::before {
+  content: '';
+  width: 30px;
+  height: 28px;
+}
+#steps li + li::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: -34px;
+  width: 22px;
+  height: 2px;
+  background: var(--line);
+}
+#steps :is(.past, [aria-current])::before,
+#steps :is(.past, [aria-current])::after {
+  background: var(--main);
+}
+#steps [aria-current] {
+  color: var(--ink);
+  font-weight: 700;
+}
+#steps [aria-current]::before {
+  width: 37px;
+  height: 35px;
+  margin-top: -7px;
+}
+#flowAction {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+#flowAction button {
+  flex: none;
+}
+#flowAction .primary {
+  font-size: 17px;
+  padding: 11px 28px;
+}
+#projectControls {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+}
+#jobStatus {
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#jobStatus.warning {
+  color: var(--warn);
+}
+#jobProgress {
+  width: min(120px, 100%);
+  height: 8px;
+}
+.notice {
+  margin-top: 12px;
+  padding: 11px 20px;
+  border-radius: 12px;
+  background: var(--sel);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.notice:empty {
+  display: none;
+}
+.bad.notice {
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* ---- The film */
+#filmCard {
+  min-width: 0;
+}
+#screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--screen);
+  aspect-ratio: 16/9;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  color: white;
+  container-type: inline-size;
+}
+.spill {
+  height: 24px;
+  margin: auto;
+  background: var(--spill);
+  clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%);
+}
+#still,
+video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  inset: 0;
+}
+#caps {
+  position: absolute;
+  bottom: 14%;
+  width: 94%;
+  max-height: 80%;
+  white-space: pre-wrap;
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.32;
+  font-size: clamp(15px, 4.5cqw, 32px);
+  text-shadow:
+    1px 1px 3px #000,
+    -1px 1px 3px #000,
+    1px -1px 3px #000,
+    -1px -1px 3px #000;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+#screen.live #caps {
+  bottom: max(25%, 56px);
+}
+#filmFacts {
+  flex-wrap: nowrap;
+  padding: 8px 2px 0;
+}
+#filmFacts .note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#name:not(:empty):has(+ :not(:empty))::after {
+  content: ' · ';
+}
+#mediaError,
+#importError {
+  color: var(--warn);
+  font-size: 14px;
+}
+#mediaError:not(:empty),
+#importError:not(:empty) {
+  margin: 8px 0;
+}
+
+/* ---- Sheet, and the notes before there is one */
+#sheetCard summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: center;
+  list-style: none;
+}
+#sheetTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+#sheetCard summary::after {
+  content: 'Mở';
+  grid-area: 1 / 2;
+  font-size: 14px;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+#sheetCard[open] summary::after {
+  content: 'Thu gọn';
+}
+#sheetBrief {
+  grid-column: 1 / -1;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--mute);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+#sheetBrief:empty,
+[open] #sheetBrief {
+  display: none;
+}
+#sheetNote {
+  grid-column: 1 / -1;
+  font-weight: 400;
+}
+#sheetNote:empty {
+  display: none;
+}
+#systemPrompt {
+  margin-top: 12px;
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 190px;
+  field-sizing: content;
+}
+#promptFeedback {
+  margin-top: 10px;
+}
+#promptFeedback:has(#styleHint:empty):has(#undoPrompt[hidden]) {
+  display: none;
+}
+#styleHint {
+  font-size: 14px;
+  color: var(--mute);
+}
+#reviewSheet {
+  background: var(--warn-bg);
+  border-radius: 12px;
+  padding: 11px 16px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+#reviewSheet strong {
+  color: var(--warn);
+}
+#reviewSheet ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+#sheetChecks .time {
+  padding: 1px 9px;
+}
+#trackCard label {
+  font-size: 18px;
+}
+#track {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* ---- While the machine works */
+#workTitle {
+  font-size: 20px;
+}
+#workDetail {
+  font-size: 15px;
+}
+#workPercent {
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#workSeats {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 8px 0;
+  margin-top: 14px;
+}
+#workSeats i {
+  aspect-ratio: 32/30;
+}
+#workSeats .on {
+  background: var(--main);
+}
+#workSeats.bad .on {
+  background: var(--warn);
+}
+
+/* ---- Cues */
+#cueBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#search {
+  width: 180px;
+}
+#state {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-weight: 600;
+  font-size: 14px;
+  color: light-dark(#2748c9, #9db2ff);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#undo,
+#redo {
+  width: 40px;
+  flex: none;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+#cueTools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  background: var(--sel);
+  border-radius: 14px;
+  padding: 9px 14px;
+  margin-top: 10px;
+}
+#cueTools small {
+  white-space: nowrap;
+}
+#cueTools .tools {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+#cueTools .tools button {
+  padding-inline: 13px;
+}
+#cueTools input {
+  width: 116px;
+  font-variant-numeric: tabular-nums;
+}
+.times {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#cueList {
+  overflow: auto;
+  padding: 3px 6px 5px 3px;
+  margin: 8px -6px 0 -3px;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+article {
+  padding: 10px 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 8px;
+}
+article.active {
+  background: var(--sel);
+  border-color: var(--main);
+  box-shadow: 0 0 0 1px var(--main);
+}
+article:last-child {
+  margin: 0;
+}
+#cueList article {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 126px;
+}
+article small.warning:not(:empty) {
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--warn-bg);
+  border-radius: 99px;
+  padding: 2px 10px;
+}
+#cueList .toggle {
+  margin-left: auto;
+}
+/* The lock matters for the chosen cue, and where it is on. */
+article:not(.active) .toggle:not(:has(:checked)) {
+  visibility: hidden;
+}
+article label.toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+  cursor: pointer;
+}
+button.time {
+  min-height: 0;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.original {
+  font-size: 15px;
+  color: var(--mute);
+  margin-top: 7px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+}
+#cueList .original {
+  cursor: text;
+}
+#cueList .original:hover {
+  color: var(--ink);
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.fields.single {
+  grid-template-columns: 1fr;
+}
+#cueList label:not(.toggle) {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+}
+#cueList .fields,
+#cueList article > label {
+  margin-top: 7px;
+}
+#cueList textarea {
+  min-height: 40px;
+  font-size: 16px;
+  font-weight: 600;
+  field-sizing: content;
+}
+#cueList label:not(:empty) textarea:not(:only-child) {
+  margin-top: 4px;
+}
+
+/* ---- Dialogs */
+dialog {
+  width: min(600px, 94vw);
+  max-height: 94dvh;
+  padding: 24px 28px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 24px 70px #0008;
+  scrollbar-width: thin;
+}
+dialog::backdrop {
+  background: var(--shade);
+}
+dialog h2 {
+  font-size: 24px;
+  font-weight: 800;
+}
+#loadDialog label {
+  display: block;
+  margin-top: 16px;
+  font-size: 15px;
+}
+#loadDialog input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-weight: 400;
+}
+::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 8px 15px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+#more {
+  width: min(700px, 94vw);
+}
+#more > :is(.pairs, .menu, #reviewActions, #shortcuts) {
+  margin: 18px 0;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 14px 24px;
+}
+.pairs > :is(label, .label) {
+  padding-top: 10px;
+  font-size: 15px;
+}
+#temperatureHelp {
+  margin-top: 6px;
+}
+#temperature,
+#reviewActions input {
+  width: 90px;
+}
+#themeChoice {
+  justify-self: start;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+#themeChoice button {
+  min-height: 34px;
+  padding: 4px 18px;
+  border-color: transparent;
+}
+#themeChoice [aria-pressed='true'] {
+  background: var(--sel);
+  border-color: var(--main);
+}
+.menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.menu button {
+  text-align: left;
+  white-space: normal;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+.menu small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+#reviewActions {
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+#shortcuts dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+#shortcuts dt {
+  font-weight: 600;
+}
+#shortcuts dd {
+  margin: 0;
+}
+#dropNote {
+  margin-top: 12px;
+}
+#compare {
+  width: min(860px, 94vw);
+}
+#changes {
+  overflow: auto;
+  max-height: 60vh;
+  margin-top: 16px;
+  scrollbar-width: thin;
+}
+#changes article {
+  background: var(--card);
+}
+#changes .original {
+  margin: 0 0 8px;
+}
+#changes .fields > div {
+  background: var(--soft);
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+#changes .fields > div:last-child {
+  background: var(--sel);
+}
+#changes .fields p {
+  font-weight: 600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#evaluation {
+  width: min(1080px, 95vw);
+}
+#evaluation > h3 {
+  margin: 18px 0 8px;
+}
+#asrChoices {
+  flex: 1;
+  gap: 10px 20px;
+}
+#evalVersions {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+#evaluation .row input:not([type='checkbox']) {
+  width: 110px;
+}
+#evaluation .row > label select {
+  width: 300px;
+}
+#evaluation .note {
+  margin-top: 10px;
+}
+#evalRun {
+  margin-left: auto;
+}
+#evalMessage {
+  margin: 12px 0;
+  font-weight: 600;
+}
+#evalResult {
+  overflow-x: auto;
+}
+#evalResult table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--card);
+  font-variant-numeric: tabular-nums;
+}
+#evalResult :is(th, td) {
+  text-align: right;
+  padding: 12px 14px;
+  border: solid var(--line);
+  border-width: 1px 0;
+}
+#evalResult tr:first-child th {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+  vertical-align: bottom;
+}
+#evalResult th:first-child {
+  text-align: left;
+}
+#evalResult tr.best {
+  background: var(--sel);
+}
+#evalScenes h3 {
+  margin: 18px 0 10px;
+}
+#evalScenes dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+}
+#evalScenes dt {
+  font-size: 14px;
+  color: var(--mute);
+}
+#evalScenes dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#evalScenes .answer {
+  font-weight: 600;
+}
+
+/* ---- What each step shows, and where */
+.layout {
+  display: grid;
+  gap: 20px;
+  margin-top: 20px;
+  min-width: 0;
+}
+.stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+:is([data-step='film'], [data-step='busy'], [data-step='stopped']) :is(#cueCard, #display),
+:is([data-step='busy'], [data-step='stopped']) :is(#sheetCard, .stack > .seats),
+body:not([data-step='busy'], [data-step='stopped']) #work,
+:is([data-step='review'], [data-step='source'], [data-step='edit']) .stack > .seats,
+#sheetCard:not([open]) #sheetNote,
+[data-step='start'] .layout,
+body:not([data-step='start']) #stalls {
+  display: none;
+}
+/* Here the sheet is the work itself, so it does not fold. */
+:is([data-step='film'], [data-step='review']) #sheetCard summary {
+  pointer-events: none;
+}
+:is([data-step='film'], [data-step='review']) #sheetCard summary::after {
+  display: none;
+}
+
+/* Nothing is open yet: the words stand on the empty screen, in front of the stalls. */
+[data-step='start'] #flow {
+  width: min(900px, 100%, 110vh);
+  margin: 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  grid-template: minmax(29vh, auto) minmax(22vh, auto) 24px auto / minmax(0, 1fr);
+  gap: 0;
+  justify-items: center;
+}
+[data-step='start'] #flow::before {
+  content: '';
+  grid-area: 1 / 1 / 3 / 2;
+  place-self: stretch;
+  border-radius: 6px;
+  background: var(--screen);
+}
+[data-step='start'] #flow::after {
+  content: '';
+  grid-area: 3 / 1;
+  place-self: stretch;
+  background: var(--spill);
+  clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%);
+}
+[data-step='start'] #flowText {
+  grid-area: 1 / 1;
+  align-self: end;
+  text-align: center;
+  color: white;
+  padding: 30px 30px 0;
+}
+[data-step='start'] #flowTitle {
+  max-width: 660px;
+  font-size: clamp(26px, 5vh, 44px);
+  line-height: 1.15;
+  font-weight: 800;
+  white-space: normal;
+  text-wrap: balance;
+}
+[data-step='start'] #flowHint {
+  margin: 12px auto 0;
+  max-width: 520px;
+  font-size: 17px;
+  color: #cfd8f5;
+  text-wrap: balance;
+}
+[data-step='start'] #flowAction {
+  grid-area: 2 / 1;
+  align-self: start;
+  padding: 24px 20px;
+}
+#start {
+  background: white;
+  border-color: white;
+  color: #16203f;
+}
+[data-step='start'] #start {
+  font-size: 20px;
+  padding: 14px 44px;
+}
+#start:hover {
+  background: #dfe6ff;
+}
+[data-step='start'] #projectControls {
+  color-scheme: dark;
+}
+[data-step='start'] #steps {
+  grid-area: 4 / 1;
+  padding: 20px 0 14px;
+}
+[data-step='start'] main {
+  min-height: 100dvh;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Takes what is left of the window, and never makes it scroll. */
+#stalls {
+  flex: 1 0 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+#stalls .seats {
+  height: 42px;
+  margin: 0 12%;
+  mask-size: 45px 42px;
+}
+#stalls .seats:nth-child(2) {
+  height: 52px;
+  margin: 0 6%;
+  mask-size: 55px 52px;
+}
+#stalls .seats:nth-child(3) {
+  height: 66px;
+  margin: 0;
+  mask-size: 70px 66px;
+}
+:is([data-step='busy'], [data-step='stopped']) .layout {
+  justify-content: center;
+  grid-template-columns: minmax(0, min(780px, calc((100dvh - 440px) * 16 / 9)));
+}
+
+@media (min-width: 1101px) {
+  [data-step='film'] .stack {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 22px;
+  }
+  [data-step='film'] #filmCard {
+    grid-row: 1 / 3;
+  }
+  [data-step='film'] :is(#screen, .spill) {
+    width: min(100%, calc((100dvh - 340px) * 16 / 9));
+  }
+  [data-step='film'] #sheetCard {
+    grid-column: 2;
+  }
+  [data-step='film'] #trackCard {
+    grid-column: 2;
+    align-self: start;
+  }
+  [data-step='film'] .stack > .seats {
+    grid-area: 3 / 1;
+  }
+
+  /* With a list on the page everything fits the window, and only the parts inside scroll. */
+  :is([data-step='review'], [data-step='source'], [data-step='edit']) main {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  :is([data-step='review'], [data-step='source'], [data-step='edit']) .layout {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: min(38%, 572px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  :is([data-step='review'], [data-step='source'], [data-step='edit']) .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .stack > #filmCard {
+    flex: none;
+  }
+  :is([data-step='review'], [data-step='source'], [data-step='edit']) :is(#screen, .spill) {
+    width: min(100%, calc(36dvh * 16 / 9));
+  }
+
+  /* The sheet takes the rest of the column. Its card is the text box: it scrolls, and it shows
+     the focus, so the writing inside needs no frame of its own. */
+  :is([data-step='review'], [data-step='source'], [data-step='edit']) {
+    #sheetCard {
+      flex: 1 0 170px;
+      height: 0;
+      overflow: auto;
+      scrollbar-width: thin;
+      padding: 12px 18px;
+      cursor: text;
+    }
+    #sheetCard summary {
+      pointer-events: none;
+    }
+    #sheetCard summary::after {
+      display: none;
+    }
+    #sheetNote {
+      grid-area: 1 / 2;
+      font-size: 13px;
+    }
+    #systemPrompt {
+      margin-top: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      resize: none;
+      min-height: 0;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    #systemPrompt:focus {
+      outline: none;
+    }
+    #sheetCard:has(#systemPrompt:focus) {
+      border-color: var(--main);
+      box-shadow: inset 0 0 0 1px var(--main);
+    }
+  }
+  [data-step='review'] #sheetCard {
+    border-color: var(--main);
+    box-shadow: inset 0 0 0 1px var(--main);
+  }
+  #reviewSheet {
+    flex: none;
+    max-height: 26dvh;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  #cueCard {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 8px;
+  }
+  #cueList {
+    flex: 1;
+    min-height: 0;
+  }
+}
+@media (min-width: 1101px) and (max-height: 780px) {
+  :is([data-step='review'], [data-step='source'], [data-step='edit']) .spill {
+    display: none;
+  }
+  :is([data-step='review'], [data-step='source'], [data-step='edit']) #screen {
+    width: min(100%, calc(27dvh * 16 / 9));
+  }
+}
+@media (max-width: 1100px) {
+  main {
+    padding: 0 16px 16px;
+  }
+  #top {
+    padding: 12px 0;
+    flex-wrap: wrap;
+  }
+  #project {
+    width: 200px;
+    flex: 1 1 200px;
+  }
+  body:not([data-step='start']) #flow {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 16px;
+    padding: 12px 16px;
+  }
+  body:not([data-step='start']) #steps {
+    grid-area: 2 / 1 / 3 / 3;
+    justify-self: center;
+  }
+  [data-step='review'] #sheetCard {
+    order: -1;
+  }
+  .stack > .seats {
+    display: none;
+  }
+  #cueList {
+    max-height: 75vh;
+  }
+}
+@media (max-width: 620px) {
+  /* Two buttons leave no room for the title beside them. */
+  :is([data-step='busy'], [data-step='stopped']) #flowText {
+    grid-column: 1 / 3;
+  }
+  :is([data-step='busy'], [data-step='stopped']) #flowAction {
+    grid-area: 3 / 1 / 4 / 3;
+    justify-content: center;
+  }
+  .card {
+    padding: 14px;
+  }
+  #brand {
+    flex-basis: 100%;
+  }
+  #steps {
+    gap: 22px;
+  }
+  #steps li + li::after {
+    width: 12px;
+    left: -17px;
+  }
+  body:not([data-step='start']) #flowHint,
+  #jobStatus {
+    display: none;
+  }
+  #flowAction .primary {
+    padding-inline: 18px;
+  }
+  #cueBar {
+    flex-wrap: wrap;
+  }
+  .fields:not(.single),
+  .menu,
+  .pairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pairs > :is(label, .label) {
+    padding: 0;
+    margin-bottom: -8px;
+  }
+  #cueTools .tools {
+    margin: 0;
+    flex-wrap: wrap;
+  }
+}

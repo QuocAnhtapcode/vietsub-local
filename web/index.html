@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; media-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
+  />
+  <title>Phụ đề Việt</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="app.css" />
+  <link rel="stylesheet" href="export.css" />
+  <body data-step="start">
+    <main>
+      <header id="top">
+        <div id="brand">Phụ đề Việt</div>
+        <select id="project" aria-label="Phim đã làm"></select>
+        <button id="pickVideo">Chọn phim</button>
+        <button id="moreOpen">Tùy chọn</button>
+        <button id="themeToggle">
+          <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+            <path class="moon" d="M15.5 11.2A7 7 0 0 1 6.8 2.5a7 7 0 1 0 8.7 8.7z" />
+            <path
+              class="sun"
+              d="M5.6 9a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0M9 1v2M9 15v2M1 9h2M15 9h2M3.4 3.4l1.4 1.4M13.2 13.2l1.4 1.4M3.4 14.6l1.4-1.4M13.2 4.8l1.4-1.4"
+            />
+          </svg>
+        </button>
+      </header>
+      <section id="flow">
+        <div id="flowText">
+          <h1 id="flowTitle"></h1>
+          <p id="flowHint" class="note"></p>
+        </div>
+        <ol id="steps" aria-label="Các bước">
+          <li>Chọn phim</li>
+          <li>Duyệt hồ sơ</li>
+          <li>Sửa phụ đề</li>
+          <li>Xuất</li>
+        </ol>
+        <div id="flowAction">
+          <div id="projectControls" hidden>
+            <p id="jobStatus" role="status"></p>
+            <progress id="jobProgress" max="100" hidden></progress>
+          </div>
+          <button id="pauseJob" hidden>Tạm dừng</button>
+          <button id="dropStep" hidden>Hủy bước này</button>
+          <button id="start" class="primary">Chọn phim</button>
+          <button id="transcribe" class="primary" hidden>Tạo phụ đề</button>
+          <button id="translate" class="primary" hidden>Dịch sang tiếng Việt</button>
+          <button id="approveSheet" class="primary" hidden>Duyệt và dịch</button>
+          <button id="exportOpen" class="primary" hidden>Xuất</button>
+        </div>
+      </section>
+      <p id="jobError" class="notice bad" role="alert" hidden></p>
+      <p id="jobAlert" class="notice" role="alert"></p>
+      <div class="layout">
+        <div class="stack">
+          <section id="filmCard">
+            <div id="screen">
+              <svg
+                id="still"
+                viewBox="0 0 640 360"
+                preserveAspectRatio="xMidYMid slice"
+                role="img"
+                aria-label="Hình minh họa nhà ga trong mưa"
+              >
+                <defs>
+                  <linearGradient id="sky" x2="0" y2="1">
+                    <stop stop-color="#16243c" />
+                    <stop offset="1" stop-color="#648887" />
+                  </linearGradient>
+                  <linearGradient id="ground" x2="0" y2="1">
+                    <stop stop-color="#25404a" />
+                    <stop offset="1" stop-color="#0d1827" />
+                  </linearGradient>
+                  <pattern id="panes" width="35" height="35" patternUnits="userSpaceOnUse">
+                    <rect x="5" y="8" width="16" height="13" fill="#bbd8bf" opacity=".55" />
+                    <rect x="5" y="8" width="9" height="13" fill="#fed692" opacity=".8" />
+                  </pattern>
+                  <pattern id="rain" width="79" height="53" patternUnits="userSpaceOnUse">
+                    <path d="M5 3l-3 16m47 8-2 7M28 21l-3 18M70 1l-2 9" stroke="#d1eff4" opacity=".34" />
+                  </pattern>
+                  <g id="car">
+                    <rect width="222" height="75" rx="6" fill="#98a8a5" />
+                    <rect y="52" width="222" height="8" fill="#cc794b" />
+                    <path
+                      d="M7 12h28v32H7zm52 0h47v32H59zm53 0h48v32h-48zm74 0h29v32h-29z"
+                      fill="#ffe0a8"
+                    />
+                    <path d="M38 5h18v67H38zM164 5h19v67h-19z" fill="#425863" />
+                    <path d="M41 11h12v31H41zM167 11h13v31h-13z" fill="#d9bc88" />
+                  </g>
+                </defs>
+                <rect width="640" height="360" fill="url(#sky)" />
+                <path
+                  id="city"
+                  d="M0 75h92v52h37V89h68v72h60v-45h130V46h76v98h45V83h100v67h32v80H0Z"
+                  fill="#334959"
+                />
+                <use href="#city" fill="url(#panes)" style="opacity: 0.75" />
+                <path d="M390 57h69v98h-69zm124 33h87v80h-87zm-378 9h50v73h-50z" fill="url(#panes)" />
+                <path
+                  d="M0 108Q350 148 640 66M0 137Q420 164 640 102"
+                  fill="none"
+                  stroke="#172938"
+                  stroke-width="3"
+                />
+                <g transform="translate(-108 145)">
+                  <use href="#car" />
+                  <use href="#car" x="228" />
+                  <use href="#car" x="456" />
+                  <use href="#car" x="684" />
+                </g>
+                <path d="M0 220H640V360H0Z" fill="url(#ground)" />
+                <path d="M0 248H640M0 252H640" stroke="#b09568" stroke-width="2" />
+                <path d="M0 0H640V32L0 85ZM45 51h20v309H45zM562 20h14v340h-14z" fill="#0f2030" />
+                <path d="M87 84l155-13M460 51l78-7" stroke="#ffe6b0" stroke-width="6" />
+                <rect width="640" height="360" fill="url(#rain)" />
+                <path d="M95 101h84v37H95z" fill="#163944" />
+                <text x="137" y="127" font-size="21" fill="#edf6ef" text-anchor="middle">東口</text>
+              </svg>
+              <video
+                id="player"
+                hidden
+                controls
+                controlsList="nofullscreen"
+                disablepictureinpicture
+                playsinline
+              ></video>
+              <div id="caps"></div>
+            </div>
+            <div class="spill" aria-hidden="true"></div>
+            <p id="mediaError" role="alert"></p>
+            <div class="top" id="filmFacts">
+              <span class="note"><span id="name"></span><span id="modeNote"></span></span>
+              <select id="display" aria-label="Chữ hiện trên phim">
+                <option value="vi">Hiện tiếng Việt</option>
+                <option value="both">Hiện cả hai</option>
+                <option value="ja">Hiện lời gốc</option>
+                <option value="off">Tắt chữ</option>
+              </select>
+            </div>
+          </section>
+          <section id="work">
+            <div class="top">
+              <div>
+                <h2 id="workTitle"></h2>
+                <p id="workDetail" class="note"></p>
+              </div>
+              <strong id="workPercent"></strong>
+            </div>
+            <div id="workSeats" role="progressbar" aria-label="Tiến độ" aria-valuemin="0" aria-valuemax="100"></div>
+          </section>
+          <details class="card" id="sheetCard">
+            <summary>
+              <span id="sheetTitle">Hồ sơ phim</span><span id="sheetNote" class="note"></span
+              ><span id="sheetBrief"></span>
+            </summary>
+            <textarea
+              id="systemPrompt"
+              rows="9"
+              spellcheck="false"
+              autocomplete="off"
+              aria-labelledby="sheetTitle"
+              placeholder="Ví dụ: Godfrey là quản gia, xưng “tôi”, gọi Irene là “cô”."
+            ></textarea>
+            <div class="row" id="promptFeedback">
+              <span id="styleHint" role="status"></span>
+              <button id="undoPrompt" hidden>Lấy lại hồ sơ cũ</button>
+            </div>
+          </details>
+          <section class="card" id="trackCard" hidden>
+            <h2><label for="track">Luồng tiếng</label></h2>
+            <select id="track"></select>
+          </section>
+          <div class="seats" aria-hidden="true"></div>
+        </div>
+        <section class="card" id="cueCard" aria-label="Phụ đề">
+          <div id="cueBar">
+            <input id="search" type="search" placeholder="Tìm lời thoại" aria-label="Tìm lời thoại" />
+            <label class="check"><input type="checkbox" id="only" /><span id="onlyLabel"></span></label>
+            <small id="count"></small>
+            <span id="state" role="status"></span>
+            <button id="undo" title="Hoàn tác · Ctrl+Z" aria-label="Hoàn tác" disabled>↶</button
+            ><button id="redo" title="Làm lại · Ctrl+Y" aria-label="Làm lại" disabled>↷</button>
+          </div>
+          <div id="reviewSheet" hidden>
+            <strong id="sheetAsk">Nên xác nhận</strong>
+            <ul id="sheetChecks"></ul>
+          </div>
+          <div id="cueTools" role="group" aria-label="Sửa câu đang chọn" hidden>
+            <strong id="cueNo"></strong>
+            <span class="times"
+              ><input id="cueStart" autocomplete="off" aria-label="Bắt đầu" title="Bắt đầu. Mũi tên lên, xuống: đổi 0,1 giây" />–<input
+                id="cueEnd"
+                autocomplete="off"
+                aria-label="Kết thúc"
+                title="Kết thúc. Mũi tên lên, xuống: đổi 0,1 giây"
+            /></span>
+            <small id="cueLength"></small>
+            <span class="tools">
+              <button id="splitCue" title="Tách câu tại con trỏ hoặc vị trí đang phát · Alt+S">Tách</button
+              ><button id="mergeCue" title="Gộp với câu sau · Alt+M">Gộp</button
+              ><button id="insertCue" title="Thêm câu mới · Alt+N">Thêm</button
+              ><button id="redoCue" title="Dịch lại câu này bằng AI">Dịch lại</button
+              ><button id="removeCue" class="warning">Xóa</button>
+            </span>
+          </div>
+          <div id="cueList"></div>
+        </section>
+      </div>
+      <div id="stalls" aria-hidden="true">
+        <div class="seats"></div>
+        <div class="seats"></div>
+        <div class="seats"></div>
+      </div>
+    </main>
+    <dialog id="more" aria-labelledby="moreTitle">
+      <div class="top">
+        <h2 id="moreTitle">Tùy chọn</h2>
+        <button id="moreClose">Đóng</button>
+      </div>
+      <p class="note">Mọi thứ đã đặt sẵn. Chỉ đổi khi kết quả chưa như ý.</p>
+      <div class="pairs">
+        <label for="asr">Ngôn ngữ phim</label>
+        <select id="asr"></select>
+        <label for="mt">Dịch bằng</label>
+        <select id="mt"></select>
+        <label for="temperature">Temperature</label>
+        <div>
+          <input
+            id="temperature"
+            type="number"
+            min="0"
+            max="1.5"
+            step="0.05"
+            aria-describedby="temperatureHelp"
+          />
+          <p id="temperatureHelp" class="note"></p>
+        </div>
+        <span class="label" id="themeLabel">Giao diện</span>
+        <div id="themeChoice" role="group" aria-labelledby="themeLabel">
+          <button value="">Theo máy</button>
+          <button value="light">Sáng</button>
+          <button value="dark">Tối</button>
+        </div>
+      </div>
+      <div id="reviewActions" class="row" hidden>
+        <label>Dịch lại từ câu <input type="number" id="firstCue" min="1" /></label>
+        <label>đến <input type="number" id="lastCue" min="1" /></label>
+        <button id="rerun">Dịch lại</button>
+        <small>Bỏ qua câu đã khóa.</small>
+      </div>
+      <div class="menu">
+        <button id="open">Mở tệp phụ đề SRT<small>Dùng phụ đề có sẵn thay vì chép lời</small></button>
+        <button id="retranscribe">Chép lời lại từ đầu<small>Tạo bản mới, bản đang mở vẫn còn</small></button>
+        <button id="watch"><span id="watchLabel">Làm cả thư mục</span><small id="watchInfo"></small></button>
+        <button id="openEvaluation">So sánh model chép lời<small>Chạy nhiều model rồi xem khác nhau ở đâu</small></button>
+        <button id="detach" hidden>Bỏ phim<small>Giữ phụ đề, đóng phim đang mở</small></button>
+      </div>
+      <details id="shortcuts">
+        <summary>Phím tắt</summary>
+        <dl>
+          <dt>Ctrl+Space</dt>
+          <dd>Phát hoặc dừng, kể cả khi đang gõ</dd>
+          <dt>Alt+R</dt>
+          <dd>Phát lại câu đang chọn</dd>
+          <dt>Ctrl+Enter</dt>
+          <dd>Xong câu này, sang câu sau</dd>
+          <dt>Alt+↑ / Alt+↓</dt>
+          <dd>Câu trước, câu sau</dd>
+          <dt>Alt+[ / Alt+]</dt>
+          <dd>Đặt lúc bắt đầu, kết thúc tại vị trí đang phát</dd>
+          <dt>Alt+S / Alt+M / Alt+N</dt>
+          <dd>Tách câu, gộp câu sau, thêm câu</dd>
+          <dt>Alt+F</dt>
+          <dd>Giữ bản dịch đầy đủ khác với chữ hiện trên phim</dd>
+          <dt>Ctrl+Z / Ctrl+Y</dt>
+          <dd>Hoàn tác, làm lại. Trong ô chữ, hai phím này chỉ áp dụng cho chữ vừa gõ</dd>
+          <dt>Ctrl+S</dt>
+          <dd>Lưu ngay</dd>
+        </dl>
+      </details>
+      <p class="note">Chạy trên <span id="aiDevice"></span>. Phim không rời khỏi máy.</p>
+    </dialog>
+    <dialog id="dropDialog" aria-labelledby="dropTitle">
+      <h2 id="dropTitle">Hủy bước đang dở?</h2>
+      <p id="dropNote"></p>
+      <form method="dialog" class="row foot">
+        <button value="">Không hủy</button><button value="dropAll" id="dropAll" hidden></button
+        ><button value="drop" id="dropOne" class="primary">Hủy bước này</button>
+      </form>
+    </dialog>
+    <dialog id="compare" aria-labelledby="compareTitle">
+      <h2 id="compareTitle">Bản dịch mới khác ở các câu sau</h2>
+      <div id="changes"></div>
+      <form method="dialog" class="row foot">
+        <button value="old">Giữ bản cũ</button><button value="new" class="primary">Dùng bản mới</button>
+      </form>
+    </dialog>
+    <dialog id="evaluation" aria-labelledby="evalTitle">
+      <div class="top">
+        <h2 id="evalTitle">So sánh model chép lời</h2>
+        <button id="evalClose">Đóng</button>
+      </div>
+      <p class="note" id="evalFilm"></p>
+      <h3>1. Chép phim bằng nhiều model</h3>
+      <div class="row">
+        <span class="row" id="asrChoices"></span>
+        <button id="runModels" disabled>Chép lời</button>
+      </div>
+      <h3>2. Chọn các bản để so sánh</h3>
+      <div id="evalVersions"></div>
+      <div class="row">
+        <label>Bản đáp án <select id="evalAnswer"></select></label>
+        <label>Từ <input id="evalFrom" placeholder="00:00:00" autocomplete="off" /></label>
+        <label>đến <input id="evalTo" placeholder="hết phim" autocomplete="off" /></label>
+        <button id="evalRun" class="primary">So sánh</button>
+      </div>
+      <p class="note">
+        Để đo độ chính xác, mở một bản chưa dịch, nghe và sửa đúng lời gốc khoảng 10 phút. Sau đó chọn bản
+        vừa sửa làm đáp án và nhập đúng khoảng thời gian đã sửa.
+      </p>
+      <p id="evalMessage" role="status"></p>
+      <div id="evalResult"></div>
+      <div id="evalScenes"></div>
+    </dialog>
+    <dialog id="loadDialog">
+      <h2>Mở tệp phụ đề SRT</h2>
+      <p class="note">Chọn phụ đề tiếng Nhật hoặc tiếng Anh để dịch. Có cả hai thì hai tệp cần cùng mốc thời gian.</p>
+      <label>Phụ đề gốc, Nhật hoặc Anh <input id="jaFile" type="file" accept=".srt" /></label>
+      <label>Phụ đề Việt, nếu đã có <input id="viFile" type="file" accept=".srt" /></label>
+      <p id="importError" role="alert"></p>
+      <div class="row foot">
+        <button id="cancel">Đóng</button><button id="apply" class="primary">Mở</button>
+      </div>
+    </dialog>
+    <dialog id="studio" aria-labelledby="studioHeading">
+      <header class="top studioHead">
+        <div>
+          <h2 id="studioHeading">Xuất</h2>
+          <p id="sourceName" class="note"></p>
+        </div>
+        <button id="closeStudio">Đóng</button>
+      </header>
+      <div class="studioGrid">
+        <div class="monitor">
+          <div id="stage">
+            <svg viewBox="0 0 640 360" id="sampleBackground" aria-hidden="true">
+              <use href="#still" />
+            </svg>
+            <video playsinline id="expPlayer" hidden preload="metadata"></video>
+            <div id="liveText"></div>
+            <video playsinline id="clip" hidden preload="auto"></video>
+          </div>
+          <div class="row transport">
+            <button id="playPause">Phát</button
+            ><input
+              type="range"
+              id="scrub"
+              min="0"
+              max="30"
+              value="0"
+              step="0.01"
+              aria-label="Vị trí phát"
+            /><output id="timeRead"></output>
+          </div>
+          <div class="top">
+            <span class="note" id="stageTitle"></span>
+            <button id="preview30">Xem thử 30 giây từ đây</button>
+            <button id="closeTrial" hidden>Đóng bản thử</button>
+          </div>
+          <div id="processing" hidden>
+            <progress max="100" id="renderProgress" value="0"></progress
+            ><button id="cancelJob">Hủy</button>
+          </div>
+          <p role="status" id="jobMessage"></p>
+          <p class="notice" id="launchHint" hidden>Chưa mở phim nên chỉ xuất được tệp phụ đề.</p>
+          <button id="revealFile" hidden>Mở thư mục kết quả</button>
+        </div>
+        <div class="settings">
+          <fieldset id="exportFields">
+            <div role="group" aria-label="Định dạng xuất" id="formats">
+              <button data-mode="mp4" aria-pressed="true">Phim MP4<span>Mở được ở hầu hết máy</span></button>
+              <button data-mode="soft" aria-pressed="false">Phim MKV<span>Giữ phông và kiểu chữ</span></button>
+              <button data-mode="sub" aria-pressed="false">Tệp phụ đề<span>Chỉ chữ, không kèm phim</span></button>
+            </div>
+            <label
+              >Ngôn ngữ<select id="expLang">
+                <option value="vi">Tiếng Việt</option>
+                <option value="both">Tiếng Việt và lời gốc</option>
+                <option value="ja">Lời gốc</option>
+              </select></label
+            >
+            <p id="modeHelp" class="note"></p>
+            <details id="stylePanel">
+              <summary>Kiểu chữ</summary>
+              <div class="options">
+                <label
+                  >Phông chữ<select id="font">
+                    <option>Noto Sans JP</option>
+                    <option>Noto Serif JP</option>
+                  </select></label
+                >
+                <label
+                  >Cỡ chữ ở 1080p<input id="fontSize" type="number" min="18" max="160" step="1" value="54"
+                /></label>
+                <div class="row">
+                  <label class="check"><input type="checkbox" id="bold" checked />Đậm</label
+                  ><label class="check"><input type="checkbox" id="italic" />Nghiêng</label>
+                </div>
+                <div class="row colors">
+                  <label>Chữ<input type="color" id="color" value="#ffffff" /></label
+                  ><label>Viền<input type="color" id="borderColor" value="#000000" /></label>
+                </div>
+                <label
+                  >Độ dày viền<input id="border" type="number" min="0" max="12" step=".5" value="3"
+                /></label>
+                <label
+                  >Độ đổ bóng<input id="shadow" type="number" min="0" max="12" step=".5" value="1"
+                /></label>
+                <label
+                  >Vị trí<select id="position">
+                    <option value="bottom">Phía dưới</option>
+                    <option value="middle">Ở giữa</option>
+                    <option value="top">Phía trên</option>
+                  </select></label
+                >
+                <label
+                  >Căn ngang<select id="align">
+                    <option value="center">Giữa</option>
+                    <option value="left">Trái</option>
+                    <option value="right">Phải</option>
+                  </select></label
+                >
+                <label
+                  >Lề trên / dưới (%)<input id="margin" type="number" min="0" max="35" step="1" value="6"
+                /></label>
+              </div>
+            </details>
+            <details id="filePanel">
+              <summary>Tên tệp và thiết lập khác</summary>
+              <div id="nameRow">
+                <label for="resultName">Tên bản phim mới</label>
+                <div class="row">
+                  <input id="resultName" maxlength="150" /><span id="extension">.mp4</span>
+                </div>
+              </div>
+              <div class="row" id="destRow">
+                <span id="folder"></span><button id="pickDir">Đổi thư mục</button>
+              </div>
+              <div class="options">
+                <label id="defaultLabel"
+                  >Phụ đề bật sẵn<select id="defaultTrack">
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="ja">Lời gốc</option>
+                    <option value="off">Tắt</option>
+                  </select></label
+                >
+                <label id="sideLabel"
+                  >Kiểu tệp<select id="subFormat">
+                    <option value="srt">SRT · chữ thuần</option>
+                    <option value="ass">ASS · giữ kiểu chữ</option>
+                  </select></label
+                >
+                <label
+                  >Độ trễ phụ đề (ms)<input
+                    id="offset"
+                    type="number"
+                    min="-3600000"
+                    max="3600000"
+                    value="0"
+                    step="1"
+                /></label>
+              </div>
+            </details>
+          </fieldset>
+        </div>
+      </div>
+      <div class="top studioFoot">
+        <span class="note" id="finishNote"></span>
+        <button class="primary" id="finish" disabled>Xuất MP4</button>
+      </div>
+    </dialog>
+    <script src="core.js"></script>
+    <script src="player.js"></script>
+    <script src="cues.js"></script>
+    <script src="subtitles.js"></script>
+    <script src="sheet.js"></script>
+    <script src="session.js"></script>
+    <script src="export.js"></script>
+    <script src="options.js"></script>
+    <script src="jobs.js"></script>
+    <script src="evaluate.js"></script>
+  </body>
+</html>

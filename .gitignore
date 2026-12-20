@@ -1,0 +1,28 @@
+# Films, transcripts and results
+/data/
+/output/
+/projects/
+*.mp4
+*.mkv
+*.srt
+*.ass
+
+# Personal settings
+/style-*.txt
+
+# Downloaded or generated
+/models/
+/tools/
+/venv/
+/fonts/
+/.tmp/
+/logs/
+__pycache__/
+*.log
+
+# Editor tooling
+/.github/modernize/
+/.vscode/
+
+# Lint cache
+/.ruff_cache/

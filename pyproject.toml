@@ -1,0 +1,21 @@
+# Only for checking the code: ruff check . && ruff format --check .
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["backend", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM"]
+ignore = [
+  "E501",   # Prompts and prose keep their own line length.
+  "B904",   # Errors shown to the user hide their cause on purpose.
+  "B905",   # zip() over neighbours is uneven on purpose.
+  "SIM105", # try/except/pass carries a comment that says why.
+]
+
+[tool.ruff.lint.isort]
+# helpers.py puts the backend on the path, so it comes before the rest.
+section-order = ["future", "standard-library", "third-party", "helpers", "first-party", "local-folder"]
+
+[tool.ruff.lint.isort.sections]
+helpers = ["helpers"]
