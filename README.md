@@ -344,4 +344,8 @@ Bài kiểm thử dùng dữ liệu giả lập, không cần GPU, phim hay mode
 | `LLAMA_SERVER` | Đường dẫn tới `llama-server.exe` khác |
 | `SUB_PROJECTS` | Thư mục dự án khác, dùng khi thử nghiệm |
 
+## Giấy phép
+
+Mã nguồn của ứng dụng theo [giấy phép MIT](LICENSE). Các model, công cụ và phông chữ dưới đây không thuộc giấy phép này.
+
 Ứng dụng dùng [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [llama.cpp](https://github.com/ggml-org/llama.cpp), [FFmpeg](https://ffmpeg.org), [whisper-ja 1.5B](https://huggingface.co/TransWithAI/whisper-ja-1.5B-ct2), [Whisper large-v3-turbo](https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo), [Gemma 4](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf) và [Hy-MT3](https://huggingface.co/tencent/Hy-MT3-7B-GGUF). Giao diện dùng phông [Archivo](https://github.com/Omnibus-Type/Archivo) theo giấy phép SIL Open Font License, kèm trong `web/fonts`. Mỗi dự án có giấy phép riêng.
