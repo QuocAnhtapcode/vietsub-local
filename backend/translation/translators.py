@@ -8,8 +8,10 @@ from translation import models
 from translation.llama import Server, serve
 from translation.prompts import RULES
 from translation.script import (
+    READ,
     SCRIPT_TOKENS,
     groups,
+    hold,
     line,
     original,
     parse,
@@ -97,7 +99,7 @@ class Gemma:
         rows = []
         for i in batch:
             c = self.cues[i]
-            room = int(min(80, max(32, (c["b"] - c["a"]) * 0.018)))
+            room = int(min(80, max(32, (c["b"] - c["a"]) * READ / 1000)))
             rows.append(f"[{c['id']}] (tối đa {room} ký tự) {full[c['id']]}")
         return self.json(
             "Bạn rút gọn phụ đề tiếng Việt để người xem đọc kịp. Giữ ý chính, xưng hô và mức độ "
@@ -187,6 +189,10 @@ def translator(identifier, cues, sheet, cancel, temperature=None):
 
 def translate_batch(cues, batch, engine):
     full = engine.translate(batch)
+    # Time to read the whole translation, before anything is cut from it.
+    for i in batch:
+        if full.get(cues[i]["id"]):
+            hold(cues, i, full[cues[i]["id"]])
     long = [i for i in batch if too_long(full.get(cues[i]["id"], ""), cues[i])]
     brief = engine.shorten(long, full) if long else {}
     for i in batch:

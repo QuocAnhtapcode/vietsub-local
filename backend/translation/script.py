@@ -4,6 +4,7 @@ import math
 import re
 
 SCRIPT_TOKENS = 13000  # What is left of Gemma's context after the sheet, the batch and the answer.
+READ = 18  # Characters of a subtitle that a viewer reads in a second.
 REFUSED = re.compile(
     r"không thể (dịch|hỗ trợ|đáp ứng|thực hiện) (nội dung|yêu cầu|câu)|mô hình ngôn ngữ|\bas an AI\b",
     re.IGNORECASE,
@@ -110,4 +111,16 @@ def valid(text, source):
 
 
 def too_long(text, cue):
-    return len(text) > min(80, max(32, (cue["b"] - cue["a"]) * 0.018))
+    return len(text) > min(80, max(32, (cue["b"] - cue["a"]) * READ / 1000))
+
+
+def hold(cues, i, text):
+    """Keep line i on screen until `text` can be read, in the silence after the voice.
+
+    At least a second, at most 2 seconds longer than before and 7 seconds in all. A line never
+    gets shorter, and it ends a tenth of a second before the next one, so the change shows.
+    """
+    cue = cues[i]
+    after = cues[i + 1]["a"] - 100 if i + 1 < len(cues) else math.inf
+    want = cue["a"] + max(1000, -(-len(text) * 1000 // READ))  # Whole milliseconds, rounded up.
+    cue["b"] = max(cue["b"], min(want, cue["b"] + 2000, cue["a"] + 7000, after))

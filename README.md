@@ -246,7 +246,8 @@ Gemma 4 đọc lời thoại và điền một khuôn JSON cố định gồm b�
 
 - **Phim dài** hơn khoảng 13.000 token được chia thành các phần chồng lên nhau, mỗi phần vẫn thấy lời thoại trước và sau nó.
 - **Câu hỏng** (thiếu, còn nguyên lời gốc, model từ chối) được gửi lại với ít câu hơn. Vẫn hỏng thì giữ nguyên và đánh dấu.
-- **Câu quá dài** so với thời gian hiện được rút gọn ở một lượt riêng, bản đầy đủ vẫn được giữ.
+- **Thời gian hiện** được kéo dài vào khoảng lặng sau lời nói cho đủ đọc bản dịch: ít nhất 1 giây, thêm tối đa 2 giây, không quá 7 giây và luôn dừng trước câu sau 0,1 giây.
+- **Câu vẫn quá dài** sau khi kéo dài mới được rút gọn ở một lượt riêng, bản đầy đủ vẫn được giữ.
 - **Mốc thời gian** không bao giờ đi qua model dịch.
 
 ### Xuất phim

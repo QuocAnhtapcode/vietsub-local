@@ -1,6 +1,7 @@
 """What the translators are sent, and what is done with their answers."""
 
 import json
+import math
 import re
 import tempfile
 import unittest
@@ -66,6 +67,36 @@ class TranslationTests(unittest.TestCase):
         self.assertEqual(
             [(c["full"], c["vi"]) for c in rows], [(long, "Câu ngắn hơn."), ("Ừ.", "Ừ.")]
         )
+
+    def test_lines_are_held_before_they_are_shortened(self):
+        rows = cues(4)
+        rows[1]["a"], rows[1]["b"] = 2000, 3000  # A short voice with silence after it.
+        rows[2]["a"], rows[2]["b"] = 9000, 9500
+        rows[3]["a"], rows[3]["b"] = 12000, 12200
+        fits = "Một câu vừa đủ dài để cần hơn hai giây mới đọc xong."
+        answers = iter([json.dumps({"2": fits, "3": "Ừ.", "4": "Ồ."})])
+        model = translators.Gemma(FakeServer(lambda *_: next(answers)), rows, "")
+        translators.translate_batch(rows, [1, 2, 3], model)
+        self.assertEqual(rows[1]["vi"], fits)  # Shown in full, not shortened.
+        self.assertEqual(rows[1]["b"], 2000 + math.ceil(len(fits) * 1000 / script.READ))
+        self.assertFalse(script.too_long(fits, rows[1]))
+        for n in range(33, 81):  # Exactly the reading time is enough, a millisecond less is not.
+            need = -(-n * 1000 // script.READ)
+            self.assertFalse(script.too_long("x" * n, {"a": 0, "b": need}), n)
+            self.assertTrue(script.too_long("x" * n, {"a": 0, "b": need - 1}), n)
+        self.assertEqual([(r["a"], r["b"]) for r in rows[2:]], [(9000, 10000), (12000, 13000)])
+
+        rows = cues(3)  # Each line ends 700 ms before the next one begins.
+        script.hold(rows, 0, "x" * 80)
+        script.hold(rows, 1, "Ừ.")
+        self.assertEqual(rows[0]["b"], 2000 - 100)  # Never into the next line.
+        self.assertEqual(rows[1]["b"], 3300)  # Already long enough, and never shorter.
+        last = {"a": 0, "b": 6500}
+        script.hold([last], 0, "x" * 200)
+        self.assertEqual(last["b"], 7000)  # At most 7 seconds.
+        short = {"a": 0, "b": 300}
+        script.hold([short], 0, "x" * 200)
+        self.assertEqual(short["b"], 2300)  # At most 2 seconds longer than the voice.
 
     def test_long_scripts_are_read_in_parts(self):
         self.assertEqual(script.windows([10] * 5, 100), [(0, 5, 0, 5)])

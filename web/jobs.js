@@ -355,6 +355,8 @@ const localJobs = (() => {
       typed = cards[i].contains(focused) && focused.dataset.k;
     remember();
     Object.assign(x, { vi: cue.vi, full: cue.full, warning: '', locked: false });
+    // The new words may need the line to stay up longer, as long as it does not meet the next one.
+    if (cue.a === x.a) x.b = Math.max(x.b, Math.min(cue.b, (data[i + 1]?.a ?? Infinity) - 100));
     if (x.vi === x.full) openFull.delete(x.uid);
     redraw(i);
     if (typed) cards[i].querySelector('[data-k=' + typed + ']')?.focus({ preventScroll: true });
