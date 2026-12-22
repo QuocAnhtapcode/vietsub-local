@@ -24,7 +24,7 @@
 |---|---|
 | Hệ điều hành | Windows 64-bit, đã chạy thử trên Windows 11 |
 | Card đồ họa | NVIDIA có 8 GB bộ nhớ, trình điều khiển mới. Ứng dụng được phát triển trên RTX 4060 Laptop |
-| Ổ đĩa | Khoảng 22 GB: model 16 GB, còn lại là thư viện và công cụ |
+| Ổ đĩa | Khoảng 22 GB: model 16 GB, còn lại là thư viện và công cụ. Thêm 14,4 GB nếu dùng Gemma 4 26B |
 | Python | Bản 3.13, 64-bit, cài kèm Tk (bộ cài của python.org có sẵn) |
 | Visual C++ | [Bản Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe). Nhiều máy đã có sẵn, `setup.cmd` sẽ báo nếu thiếu |
 
@@ -32,7 +32,8 @@
 
 1. Cài những thứ trong bảng trên.
 2. Tải mã nguồn về một thư mục.
-3. Chạy `setup.cmd`. Tệp này tự cài thư viện Python, tải llama.cpp, FFprobe, phông chữ và mọi model, tổng cộng khoảng 17 GB. Thứ gì máy đã có thì bỏ qua, nên nếu bị ngắt giữa chừng thì chỉ cần chạy lại.
+3. Chạy `setup.cmd`. Tệp này tự cài thư viện Python, tải llama.cpp, FFprobe, phông chữ và các model cần thiết, tổng cộng khoảng 17 GB. Thứ gì máy đã có thì bỏ qua, nên nếu bị ngắt giữa chừng thì chỉ cần chạy lại, riêng tệp đang tải dở phải tải lại từ đầu.
+   Bộ cài hỏi có tải **Gemma 4 26B** (tùy chọn dịch nâng cao, 14,4 GB) hay không. Bấm **C** để tải, **K** để bỏ qua. Bộ cài tự tải nếu bạn không chọn trong 20 giây.
 4. Chạy `run.cmd` để mở ứng dụng.
 
 Sau khi cài xong, ứng dụng chạy được khi ngắt mạng.
@@ -115,7 +116,7 @@ Mọi thứ đã đặt sẵn, chỉ đổi khi kết quả chưa như ý.
 
 - **Ngôn ngữ phim:** chọn tay khi máy nhận sai.
 - **Giao diện:** Theo máy, Sáng hoặc Tối. Nút mặt trăng, mặt trời ở góc phải đổi nhanh giữa hai kiểu.
-- **Dịch bằng:** Gemma 4 là mặc định. Hy-MT3 nhanh hơn khoảng 3 lần, với phim Anh chất lượng gần ngang, với phim Nhật kém hơn rõ.
+- **Dịch bằng:** Gemma 4 12B là mặc định. Gemma 4 26B là tùy chọn nâng cao và cho bản dịch tốt hơn 12B trong các lần thử của dự án. Nếu chưa tải, chạy lại `setup.cmd`. Hy-MT3 nhanh hơn 12B khoảng 3 lần, với phim Anh chất lượng gần ngang, với phim Nhật kém hơn rõ.
 - **Temperature:** thấp thì bám câu gốc, cao thì câu đa dạng hơn nhưng dễ thêm ý.
 - **Dịch lại từ câu … đến …:** dùng sau khi sửa hồ sơ. Máy cho bạn so bản cũ và bản mới trước khi chọn.
 - **Mở tệp phụ đề SRT:** dịch phụ đề Nhật hoặc Anh có sẵn, không cần phim.
@@ -242,6 +243,7 @@ Gemma 4 đọc lời thoại và điền một khuôn JSON cố định gồm b�
 | Model | Cách dùng | Temperature |
 |---|---|---|
 | **Gemma 4 12B** QAT Q4_0 (mặc định) | Đọc hồ sơ và lời thoại cả phim, dịch 16 câu mỗi lượt, trả về JSON theo mã câu nên không lệch dòng | 0,2 |
+| **Gemma 4 26B** QAT Q4_0 (tùy chọn nâng cao) | Dịch theo lô 16 câu như bản 12B. Đây là model MoE, phần không vừa bộ nhớ GPU nằm trong RAM | 0,2 |
 | **Hy-MT3 7B** Q4_K_M | Đọc hồ sơ, 8 câu trước đã dịch và 3 câu sau, theo mẫu chính thức của model | 0,15 |
 
 - **Phim dài** hơn khoảng 13.000 token được chia thành các phần chồng lên nhau, mỗi phần vẫn thấy lời thoại trước và sau nó.
@@ -295,12 +297,12 @@ Mỗi thư mục `projects` chỉ do một bản ứng dụng giữ. Mở `run.c
 | | Phim Nhật, 150 phút | Phim Anh, 95 phút |
 |---|---|---|
 | Chép lời | 3 phút 58 giây, 515 câu | 1 phút 49 giây, 1.903 câu |
-| Gemma 4 | 75 và 78 câu dùng được trên 100 (hai lượt chấm) | 81 trên 84 |
+| Gemma 4 12B | 75 và 78 câu dùng được trên 100 (hai lượt chấm) | 81 trên 84 |
 | Hy-MT3 | 59 và 55 câu dùng được trên 100 (hai lượt chấm, bộ câu khác) | 79 trên 84 |
-| Tốc độ dịch của Gemma 4 | Khoảng 2 giây mỗi câu | Khoảng 3 giây mỗi câu |
+| Tốc độ dịch của Gemma 4 12B | Khoảng 2 giây mỗi câu | Khoảng 3 giây mỗi câu |
 
-- Trên cùng bộ 100 câu tiếng Nhật, Gemma 4 có 79 và 84 câu dùng được, Hy-MT3 có 59 và 55.
-- Temperature 1,0 cho kết quả kém hơn 0,2 với Gemma 4.
+- Trên cùng bộ 100 câu tiếng Nhật, Gemma 4 12B có 79 và 84 câu dùng được, Hy-MT3 có 59 và 55.
+- Temperature 1,0 cho kết quả kém hơn 0,2 với Gemma 4 12B.
 - Nhận ngôn ngữ đúng trên 16/16 phim thử: 14 phim Nhật, 2 phim Anh.
 
 <details>

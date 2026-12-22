@@ -50,7 +50,7 @@ def serve(name, args, cancel):
     with child(
         command, cancel, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     ) as proc:
-        deadline = time.monotonic() + 120
+        deadline = time.monotonic() + 300  # The largest model reads 14 GB from the disk.
         while True:
             if proc.poll() is not None or time.monotonic() > deadline:
                 raise RuntimeError(f"Không nạp được {name}. Kiểm tra llama.cpp và bộ nhớ trống.")

@@ -15,6 +15,7 @@ class TranslationModel:
     files: tuple
     context: int
     temperature: float  # Default. Low keeps wording steady, high adds variety and risk.
+    optional: bool = False  # Fetched only when asked for by name.
 
     @property
     def weights(self):
@@ -39,6 +40,18 @@ MODELS = {
             ("gemma-4-12b-it-qat-q4_0.gguf",),
             20480,
             0.2,
+        ),
+        # A mixture of experts: llama.cpp keeps in RAM what does not fit on the graphics card.
+        TranslationModel(
+            "gemma-4-26b",
+            "Gemma 4 26B · nâng cao",
+            MODEL_DIR / "gemma-26b",
+            "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+            "d1c082be9cf3c8a514acf63b8761f4b41935842e",
+            ("gemma-4-26B_q4_0-it.gguf",),
+            20480,
+            0.2,
+            optional=True,
         ),
         TranslationModel(
             "hy-mt3-7b",

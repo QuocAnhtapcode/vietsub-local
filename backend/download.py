@@ -1,4 +1,7 @@
-"""Fetch what is missing: tools, fonts and models. With arguments, only the models named."""
+"""Fetch what is missing: tools, fonts and models. With arguments, only the models named.
+
+An optional model comes only when it is named.
+"""
 
 import sys
 
@@ -7,12 +10,13 @@ from speech import models as speech_models
 from translation import models as translation_models
 
 MODELS = speech_models.MODELS | translation_models.MODELS
+NEEDED = [name for name, model in MODELS.items() if not getattr(model, "optional", False)]
 
 
 def download(identifiers):
     from huggingface_hub import hf_hub_download
 
-    for identifier in identifiers or MODELS:
+    for identifier in identifiers or NEEDED:
         model = MODELS[identifier]
         for name in model.files:
             if not (model.folder / name).is_file():

@@ -11,10 +11,19 @@ from unittest.mock import patch
 
 import helpers  # noqa: F401
 
+import download
 import tools
+from runtime import HOME
 
 
 class ToolTests(unittest.TestCase):
+    def test_an_optional_model_comes_only_by_name(self):
+        self.assertIn("gemma-4-12b", download.NEEDED)
+        self.assertNotIn("gemma-4-26b", download.NEEDED)
+        weights = download.MODELS["gemma-4-26b"].weights.relative_to(HOME)
+        # setup.cmd offers it as long as this file is missing.
+        self.assertIn(f'"{weights}"', (HOME / "setup.cmd").read_text(encoding="utf-8"))
+
     def test_files_are_checked_before_anything_is_installed(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             home = Path(tmp) / "app"

@@ -24,6 +24,14 @@ if errorlevel 1 (
 )
 echo Tai cong cu va model con thieu, khoang 17 GB neu tai tu dau.
 "%PY%" -B backend\download.py || goto fail
+if exist "models\gemma-26b\gemma-4-26B_q4_0-it.gguf" goto check
+echo.
+echo Gemma 4 26B la tuy chon dich nang cao. Tai 14,4 GB, can khoang 12 GB RAM con trong khi dich.
+choice /c CK /n /t 20 /d C /m "Bam C de tai luon, K de bo qua. Khong bam gi thi tu tai sau 20 giay: "
+if errorlevel 2 goto check
+echo Dung dong cua so khi dang tai. Bi ngat giua chung thi lan sau phai tai lai tu dau.
+"%PY%" -B backend\download.py gemma-4-26b || goto fail
+:check
 "%PY%" -B -c "import sys; sys.path.insert(0,'backend'); import runtime; from video.ffmpeg import binary; print(binary('ffmpeg'),binary('ffprobe')); print(runtime.LLAMA); sys.exit(0 if runtime.LLAMA.is_file() else 'Thieu llama-server.exe. Kiem tra LLAMA_SERVER.')" || goto fail
 echo Hoan tat. Mo run.cmd de bat dau.
 pause
