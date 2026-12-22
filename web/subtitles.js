@@ -50,6 +50,7 @@ $('apply').onclick = async () => {
       ja: ja?.[i].t || '',
       vi: vi?.[i].t || '',
       full: vi?.[i].t || '',
+      keep: true, // Lines from a file were chosen by a person, whatever a check may say.
     }));
     dirty = false;
     base = f.name.replace(/(\.vi|\.ja|\.en)?\.srt$/i, '');
@@ -121,7 +122,7 @@ function subtitleFile(s, ass, width) {
       ]
     : [];
   let count = 0;
-  for (const x of data) {
+  for (const x of inFilm()) {
     const a = Math.max(0, x.a + s.offset),
       b = x.b + s.offset;
     if (b <= a) continue;

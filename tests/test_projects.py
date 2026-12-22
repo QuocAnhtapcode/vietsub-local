@@ -14,7 +14,7 @@ from helpers import cues
 import languages
 import projects
 import runtime
-from cues import targets
+from cues import in_film, targets
 from speech import models as speech_models
 from translation import models as translation_models
 from translation import script
@@ -229,6 +229,104 @@ class ProjectTests(unittest.TestCase):
             settle(second, None)
             self.assertNotIn(third, q.jobs)
             q.require_free()
+
+    def test_doubtful_lines_are_left_out_until_added(self):
+        """They are not read, translated or written to a file. A person can still add each one."""
+        drafted, read = [], []
+
+        def listen(*_):
+            rows = cues(5)
+            rows[1]["conf"] = -1.2  # Barely heard.
+            rows[3]["ja"] = rows[2]["ja"]  # Says the same again.
+            rows[4]["ja"] = "はい"
+            return rows, {"asr": "whisper-ja-1.5b", "lang": "ja"}
+
+        def draft(rows, notes, cancel):
+            drafted.append([c["id"] for c in rows])
+            return "Hồ sơ", []
+
+        class Model:
+            def __init__(self, rows):
+                self.rows = rows
+
+            def batches(self, indices):
+                return [[i] for i in indices]
+
+            def translate(self, batch):
+                return {self.rows[i]["id"]: f"Câu {self.rows[i]['id']}." for i in batch}
+
+        @contextmanager
+        def fake_translator(mt, rows, sheet, cancel, temperature):
+            read.append([c["id"] for c in rows])
+            yield Model(rows)
+
+        def wait(q, uid):
+            end = time.monotonic() + 5
+            while q.jobs[uid]["state"] in projects.BUSY:
+                self.assertLess(time.monotonic(), end)
+                time.sleep(0.01)
+            return q.jobs[uid]
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(projects, "recognize", listen),
+            patch.object(projects, "write_sheet", draft),
+            patch.object(projects, "translator", fake_translator),
+            patch.object(projects, "probe", lambda p: {"duration": 60}),
+            patch.object(speech_models.SpeechModel, "installed", True),
+            patch.object(translation_models.TranslationModel, "installed", True),
+        ):
+            film = Path(tmp) / "phim.mp4"
+            film.write_bytes(b"x")
+            q = projects.Projects(Path(tmp) / "projects")
+            try:
+                for added, shown in (((), [1, 3, 5]), ((2,), [1, 2, 3, 5])):
+                    read.clear()
+                    uid = q.add({"mode": "movie"}, film, 0, projects.signature(film))["id"]
+                    self.assertEqual(wait(q, uid)["state"], "review")
+                    self.assertEqual(drafted.pop(), [1, 3, 5])
+                    rows = q.open(uid)["cues"]
+                    for n in added:
+                        rows[n - 1]["keep"] = True
+                    q.approve(uid, {"cues": rows, "prompt": "Hồ sơ"})
+                    job = wait(q, uid)
+                    self.assertEqual((job["state"], job["total"]), ("done", len(shown)))
+                    self.assertEqual(read, [shown])
+                    self.assertEqual([c["id"] for c in job["cues"] if c["vi"]], shown)
+                    self.assertIn(f"bỏ {5 - len(shown)} câu", job["message"])
+                    srt = (q.root / uid / "sub.vi.srt").read_text(encoding="utf-8")
+                    self.assertEqual(srt.count("-->"), len(shown))
+                # Asked for by name, a line is translated whatever it sounds like.
+                body = {"mode": "translate", "cues": job["cues"], "selection": [4], "cue": True}
+                one = wait(q, q.add(body)["id"])
+                self.assertEqual((one["cues"][3]["vi"], one["total"]), ("Câu 4.", 1))
+                with self.assertRaises(ValueError):
+                    q.add(body | {"cue": False})
+            finally:
+                q.close()
+
+    def test_which_lines_a_film_shows(self):
+        def shown(**change):
+            rows = cues(3)
+            for row, said in zip(rows, ("もしもし", "どこ?", "はい")):
+                row.update(ja=said, vi="Dạ.")
+            rows[1].update(change)
+            return [c["id"] for c in in_film(rows)] == [1, 2, 3]
+
+        self.assertTrue(shown())
+        self.assertTrue(shown(conf=-1))
+        reasons = (
+            {"conf": -1.01},
+            {"ja": "もしもし"},  # The same as the line before.
+            {"vi": " "},
+            {"warning": "Chưa dịch được"},
+            {"vi": "Một\nhai\nba"},
+            {"vi": "Dài " * 9},  # 27 letters in 1.3 seconds.
+            {"b": 4001},  # Into the next line.
+        )
+        for change in reasons:
+            self.assertFalse(shown(**change), change)
+            self.assertTrue(shown(**change, keep=True), change)
 
     def test_only_single_lines_may_line_up(self):
         with self.slow_queue() as (q, add, gate, at_step, settle):

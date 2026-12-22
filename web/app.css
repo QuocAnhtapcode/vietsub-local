@@ -673,8 +673,23 @@ article small.warning:not(:empty) {
   margin-left: auto;
 }
 /* The lock matters for the chosen cue, and where it is on. */
-article:not(.active) .toggle:not(:has(:checked)) {
+article:not(.active) .lock:not(:has(:checked)) {
   visibility: hidden;
+}
+/* A line with something to check has another choice: whether the film shows it. */
+article.flagged .lock,
+article:not(.flagged) .use {
+  display: none;
+}
+article.out {
+  border-style: dashed;
+}
+article.out:not(.active) {
+  background: none;
+}
+article.out textarea:not(:focus) {
+  color: var(--mute);
+  font-weight: 400;
 }
 article label.toggle {
   display: flex;

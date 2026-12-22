@@ -8,8 +8,13 @@ function paint() {
   const mode = $('display').value;
   const list =
     src && p.readyState >= 1
-      ? data.filter((x) => x.a <= p.currentTime * 1000 + 0.01 && x.b > p.currentTime * 1000 + 0.01)
-      : [data[idx]];
+      ? data.filter(
+          (x, i) =>
+            x.a <= p.currentTime * 1000 + 0.01 && x.b > p.currentTime * 1000 + 0.01 && !leftOut(i),
+        )
+      : leftOut(idx)
+        ? []
+        : [data[idx]];
   $('caps').textContent = list
     .map((x) =>
       mode === 'off'

@@ -253,6 +253,8 @@ const localJobs = (() => {
       error: 'Lỗi',
       paused: 'Đã dừng',
     };
+    // Two translations of one film differ in who made them.
+    const by = (j) => j.state === 'done' && j.translated && options.translator(j.mt);
     const changed =
       jobs.length !== result.jobs.length ||
       result.jobs.some((j, i) => j.id !== jobs[i]?.id || j.state !== jobs[i]?.state);
@@ -273,7 +275,7 @@ const localJobs = (() => {
         ...jobs.map(
           (j) =>
             new Option(
-              [j.name, j.auto ? 'Bản đang sửa' : labels[j.state], j.created]
+              [j.name, j.auto ? 'Bản đang sửa' : by(j) || labels[j.state], j.created]
                 .filter(Boolean)
                 .join(' · '),
               j.id,
@@ -488,7 +490,10 @@ const localJobs = (() => {
       sheetFilm = project.prompt.trim() ? (localSession.movie?.name ?? 'project ' + project.id) : null;
       updatePrompt();
       $('name').textContent = base;
-      $('state').textContent = 'Đã lưu trên máy';
+      const [m, s] = [Math.floor(project.took / 60), project.took % 60];
+      $('state').textContent = project.took
+        ? options.translator(project.mt) + ' dịch trong ' + (m ? m + ' phút ' : '') + s + ' giây'
+        : 'Đã lưu trên máy';
       $('display').value = data.some((x) => x.vi.trim()) ? 'vi' : 'ja';
       const at = automatic && data.length === cards.length ? idx : 0;
       build();

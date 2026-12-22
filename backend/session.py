@@ -261,6 +261,7 @@ class Session:
                         "asr": job.get("asr", ""),
                         "mt": job.get("mt", ""),
                         "temperature": job.get("temperature"),
+                        "took": job.get("took"),
                         "review": job["state"] == "review",
                         "notes": job.get("sheet") == "notes",
                         "checks": job.get("checks") or [],

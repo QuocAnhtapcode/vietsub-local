@@ -4,7 +4,11 @@ let cueUid = 0,
   revision = 0,
   typing = '',
   sourceOnly = false, // Nothing is translated yet, so the spoken lines are what one edits.
-  flags = [];
+  found = 0, // Lines that match the search.
+  out = 0, // Lines left out of the film.
+  used = null, // Lines in the film when the last edit began.
+  flags = [],
+  uses = [];
 const undoStack = [],
   redoStack = [],
   openFull = new Set(),
@@ -24,6 +28,7 @@ function touch(text = 'Chưa lưu') {
 const frame = () => ({ rows: data.map((x) => ({ ...x })), idx });
 function remember() {
   typing = '';
+  used = new Set(inFilm().map((x) => x.uid));
   undoStack.push(frame());
   if (undoStack.length > 200) undoStack.shift();
   redoStack.length = 0;
@@ -39,6 +44,7 @@ function travel(from, to, text) {
   const old = from.pop();
   data = old.rows;
   typing = '';
+  used = null;
   stopAt = null;
   render(old.idx);
   historyState();
@@ -47,30 +53,53 @@ function travel(from, to, text) {
 const undo = () => travel(undoStack, redoStack, 'Đã hoàn tác');
 const redo = () => travel(redoStack, undoStack, 'Đã làm lại');
 
+/* Why a line needs a look, or nothing. in_film() in backend/cues.py has to agree. */
 function issue(x, i, translated) {
   const length = x.b - x.a,
     next = data[i + 1],
-    before = data[i - 1];
+    before = data[i - 1],
+    heard =
+      x.conf != null && x.conf < -1
+        ? 'Nghe không chắc'
+        : before && x.ja.trim() && before.ja.trim() === x.ja.trim()
+          ? 'Lặp câu trước'
+          : '';
   if (x.warning) return x.warning;
-  if (!x.vi.trim() && translated) return 'Thiếu bản dịch';
+  if (!x.vi.trim() && translated && (x.keep || !heard)) return 'Thiếu bản dịch';
+  if (heard) return heard;
   if (length > 7000) return 'Hiện quá lâu · ' + seconds(length) + ' giây';
   if (next && x.b > next.a) return 'Chồng lên câu sau';
   if (x.vi.split('\n').length > 2) return 'Hơn hai dòng';
-  if ((Array.from(x.vi.replace(/\s/g, '')).length / length) * 1000 > 18) return 'Đọc không kịp';
-  if (x.conf != null && x.conf < -1) return 'Nghe không chắc';
-  if (before && x.ja.trim() && before.ja.trim() === x.ja.trim()) return 'Lặp câu trước';
+  if (Array.from(x.vi.replace(/\s/g, '')).length * 1000 > 18 * length) return 'Đọc không kịp';
   return '';
 }
+/* A line that needs a look stays out of the film until a person adds it: a missing line does
+   less harm than a wrong one. */
+const leftOut = (i) => !!flags[i]?.textContent && !data[i].keep;
+const inFilm = () => data.filter((x, i) => !leftOut(i));
 function refreshFlags() {
   const translated = data.some((x) => x.vi.trim());
   let count = 0;
+  out = 0;
   data.forEach((x, i) => {
     const text = issue(x, i, translated);
+    // An edit never takes a line out unseen. Only a changed spoken line needs a new translation.
+    if (text && !x.warning && used?.has(x.uid)) x.keep = true;
     if (text) count++;
     if (flags[i].textContent !== text) flags[i].textContent = text;
+    if (leftOut(i)) out++;
+    uses[i].checked = !!x.keep;
+    cards[i].classList.toggle('flagged', !!text);
+    cards[i].classList.toggle('out', leftOut(i));
   });
   $('onlyLabel').textContent = 'Cần kiểm tra (' + count + ')';
   $('only').disabled = !count && !$('only').checked;
+  tally();
+}
+function tally() {
+  const some = $('only').checked || $('search').value.trim();
+  $('count').textContent =
+    found + (some ? '/' + data.length : '') + ' câu' + (out ? ' · bỏ ' + out : '');
 }
 
 function choose(i, seek = true, scroll = true) {
@@ -115,8 +144,10 @@ function makeCard(i) {
     line = el('div', 'top'),
     time = el('button', 'time', cueLabel(x, i)),
     flag = el('small', 'warning'),
+    use = el('input'),
+    add = el('label', 'toggle use', 'Dùng câu này'),
     lock = el('input'),
-    toggle = el('label', 'toggle', 'Khóa');
+    toggle = el('label', 'toggle lock', 'Khóa');
   time.title = 'Phát câu này · Alt+R';
   time.onclick = () => {
     choose(i);
@@ -131,8 +162,25 @@ function makeCard(i) {
     touch();
   };
   toggle.prepend(lock);
+  add.title = 'Câu cần kiểm tra mặc định bị bỏ khỏi phim. Đánh dấu để dùng';
+  use.type = 'checkbox';
+  use.onchange = () => {
+    remember();
+    used.delete(x.uid);
+    x.keep = use.checked;
+    refreshFlags();
+    paint();
+    touch();
+    // A line left out from the start was never translated.
+    if (x.keep && !sourceOnly && !x.vi.trim()) {
+      choose(i, false, false);
+      $('redoCue').click();
+    }
+  };
+  add.prepend(use);
   flags[i] = flag;
-  line.append(time, flag, toggle);
+  uses[i] = use;
+  line.append(time, flag, add, toggle);
   art.append(line);
 
   const field = (k, title) => {
@@ -143,6 +191,7 @@ function makeCard(i) {
     input.value = x[k];
     input.spellcheck = false;
     if (k === 'ja') input.lang = spokenLanguage();
+    if (k === 'vi' && !sourceOnly) input.placeholder = 'Chưa dịch';
     // A playing film keeps running while you type. Only a paused one jumps to the chosen cue.
     input.onfocus = () => {
       typing = '';
@@ -159,7 +208,7 @@ function makeCard(i) {
       if (k === 'ja') x.warning = x.vi.trim() ? 'Lời gốc đã sửa, nên dịch lại' : '';
       else {
         x.warning = '';
-        x.locked = lock.checked = true;
+        x.locked = lock.checked = x.keep = true;
         if (!openFull.has(x.uid)) x.full = x.vi;
       }
       refreshFlags();
@@ -216,6 +265,7 @@ function render(i, caret) {
     top = box.getBoundingClientRect().top,
     old = cards[idx]?.getClientRects().length ? cards[idx].getBoundingClientRect().top - top : 0;
   flags = [];
+  uses = [];
   cards = data.map((x, n) => {
     x.id = n + 1;
     x.uid ??= ++cueUid;
@@ -246,6 +296,7 @@ function build() {
   openFull.clear();
   openSource.clear();
   typing = '';
+  used = null;
   historyState();
   cards = [];
   idx = 0;
@@ -258,19 +309,19 @@ function build() {
   render(0);
   $('cueList').scrollTop = 0;
 }
-function filter(keep = false) {
+function filter(stay = false) {
   const term = $('search').value.toLocaleLowerCase('vi').trim(),
     only = $('only').checked;
-  let found = 0;
+  found = 0;
   data.forEach((x, i) => {
     const ok =
       (!only || !!flags[i].textContent) &&
       [x.ja, x.full, x.vi].join(' ').toLocaleLowerCase('vi').includes(term);
     // A cue that was just fixed stays visible until the filter is applied again.
-    cards[i].hidden = !ok && !(keep && i === idx);
+    cards[i].hidden = !ok && !(stay && i === idx);
     if (ok) found++;
   });
-  $('count').textContent = found + (term || only ? '/' + data.length : '') + ' câu';
+  tally();
   updateTools();
 }
 
@@ -379,6 +430,7 @@ function splitCue() {
   remember();
   const second = { ...x, uid: ++cueUid, a: at, ja: ja[1], vi: vi[1], full: full[1], locked };
   Object.assign(x, { b: at, ja: ja[0], vi: vi[0], full: full[0], locked });
+  if (used.has(x.uid)) used.add(second.uid);
   data.splice(idx + 1, 0, second);
   render(idx + 1, 0);
   touch('Đã tách câu ' + idx);
@@ -388,6 +440,7 @@ function mergeCue() {
     y = data[idx + 1];
   if (!x || !y) return;
   remember();
+  if (used.has(y.uid)) used.add(x.uid);
   const join = (k) => [x[k].trim(), y[k].trim()].filter(Boolean).join(' '),
     caret = x[sourceOnly ? 'ja' : 'vi'].trim().length;
   Object.assign(x, {
@@ -424,6 +477,7 @@ function insertCue() {
     vi: '',
     full: '',
     locked: false,
+    keep: true,
     warning: '',
     conf: null,
   });

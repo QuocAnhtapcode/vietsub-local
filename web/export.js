@@ -55,7 +55,7 @@
       offset: getNum('offset'),
       name: $('resultName').value.trim(),
     };
-    return { sourceId: movie?.id, settings, cues: data.map(({ a, b, ja, vi }) => ({ a, b, ja, vi })) };
+    return { sourceId: movie?.id, settings, cues: inFilm().map(({ a, b, ja, vi }) => ({ a, b, ja, vi })) };
   }
   function check() {
     for (const input of document.querySelectorAll('#exportFields input[type=number]')) {
@@ -116,7 +116,7 @@
       clock(duration()) +
       (movie?.hdr ? ' · HDR' : '') +
       ' · ' +
-      data.length +
+      inFilm().length +
       ' câu';
     const ratio = (movie?.width || p.videoWidth || 16) / (movie?.height || p.videoHeight || 9);
     $('stage').style.aspectRatio = String(ratio);
@@ -147,9 +147,15 @@
     invalidate();
   }
   function buttonState() {
-    const canEncode = !!movie && data.length > 0 && mode !== 'sub';
+    const rows = inFilm(),
+      canEncode = !!movie && rows.length > 0 && mode !== 'sub';
     $('finish').disabled = busy || (mode !== 'sub' && !canEncode);
-    $('finishNote').textContent = data.some((x) => !x.vi.trim()) ? 'Câu chưa dịch sẽ được bỏ qua.' : '';
+    $('finishNote').textContent = [
+      rows.length < data.length ? 'Đang bỏ ' + (data.length - rows.length) + ' câu cần kiểm tra.' : '',
+      rows.some((x) => !x.vi.trim()) ? 'Câu chưa dịch sẽ được bỏ qua.' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
   function refresh() {
     const source = spokenLanguage(),
@@ -228,7 +234,7 @@
     let lang = $('expLang').value;
     if (mode !== 'sub' && lang === 'both') lang = $('defaultTrack').value === 'ja' ? 'ja' : 'vi';
     const text = data
-      .filter((x) => x.a <= at && x.b > at)
+      .filter((x, i) => x.a <= at && x.b > at && !leftOut(i))
       .map((x) => (lang === 'both' ? x.ja + '\n' + x.vi : x[lang]))
       .join('\n');
     layer.textContent = plain(text);

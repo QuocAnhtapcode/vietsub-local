@@ -46,12 +46,18 @@ class TranslationTests(unittest.TestCase):
             seen.append((messages, options))
             return '{"2": "Em nghe.", "3": "あ"}' if len(seen) == 1 else '{"3": "Anh đây."}'
 
-        model = translators.Gemma(FakeServer(answer), rows, "Hana xưng em")
+        sheet = "Hana xưng em\nVăn phong: nhẹ nhàng.\nKhông dài dòng."
+        model = translators.Gemma(FakeServer(answer), rows, sheet)
         self.assertEqual(list(model.batches([1, 2])), [[1, 2]])
         translators.translate_batch(rows, [1, 2], model)
         self.assertEqual([c["vi"] for c in rows], ["Alo.", "Em nghe.", "Anh đây."])
         system, user = (m["content"] for m in seen[0][0])
         self.assertIn("Hana xưng em", system)
+        self.assertNotIn("Văn phong", system)
+        for messages, _ in seen:  # The style is the last thing read, also for a single line.
+            self.assertTrue(
+                messages[1]["content"].endswith("Văn phong: nhẹ nhàng.\nKhông dài dòng.")
+            )
         self.assertEqual(system.count("もしもし"), 3)
         self.assertIn("もしもし → Alo.", user)
         schema = seen[0][1]["response_format"]["json_schema"]["schema"]

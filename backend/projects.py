@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 import languages
-from cues import check_cues, targets
+from cues import check_cues, doubtful, in_film, targets
 from runtime import PROJECTS
 from speech import evaluate
 from speech import models as speech_models
@@ -131,6 +131,7 @@ class Projects:
                         "path": j["path"],
                         "cues": len(j["cues"]),
                         "cue": bool(j.get("cue")),
+                        "translated": any(c["vi"] for c in j["cues"]),
                         "stopping": stopping and j["state"] == "running",
                         "after": after_cancel(j),
                     }
@@ -178,7 +179,8 @@ class Projects:
                 asr = str(body.get("asr") or "")[:40]
                 cues = check_cues(body.get("cues"))
                 lang = languages.spoken(cues)
-                pending = targets(cues, body.get("selection")) if mode != "draft" else []
+                one = body.get("cue") is True  # A line a person pointed at is always translated.
+                pending = targets(cues, body.get("selection"), one) if mode != "draft" else []
             # A new film stops after its sheet is drafted, until a person approves the sheet.
             sheet = mode == "sheet" or (mode == "movie" and body.get("translate") is not False)
             if sheet:
@@ -264,6 +266,7 @@ class Projects:
                 sheet="approved",
                 pending=pending,
                 total=len(pending),
+                took=0,
                 state="queued",
                 message="Đang chờ dịch",
             )
@@ -425,16 +428,16 @@ class Projects:
                 continue
             try:
                 self.process(job)
-                warnings = sum(bool(c.get("warning")) for c in job["cues"])
                 state = "review" if job.get("sheet") == "drafted" else "done"
+                left = len(job["cues"]) - len(in_film(job["cues"]))
                 message = f"{len(job['cues'])} câu · " + (
                     "Hồ sơ phim đã soạn, chờ bạn duyệt"
                     if state == "review"
-                    else f"{warnings} cần kiểm tra"
-                    if warnings
-                    else "Chờ duyệt"
-                    if any(c["vi"] for c in job["cues"])
                     else "Chưa dịch"
+                    if not any(c["vi"] for c in job["cues"])
+                    else f"bỏ {left} câu cần kiểm tra"
+                    if left
+                    else "Chờ duyệt"
                 )
             except Exception as exc:  # noqa: BLE001 - Isolate per-film failures so the queue can advance.
                 state = "paused" if self.cancel.is_set() else "error"
@@ -481,7 +484,8 @@ class Projects:
         start = 40 if j["mode"] == "movie" else 0
         if j.get("sheet") == "wanted":
             j.update(message="Gemma 4 đang đọc lời thoại và soạn hồ sơ phim", progress=start)
-            text, checks = write_sheet(cues, j["prompt"], self.cancel)
+            clear = [c for i, c in enumerate(cues) if not doubtful(cues, i)]
+            text, checks = write_sheet(clear or cues, j["prompt"], self.cancel)
             with self.lock:
                 j.update(notes=j["prompt"], prompt=text, checks=checks, sheet="drafted")
                 j["starts"] = starts(cues)
@@ -490,24 +494,33 @@ class Projects:
         if j["pending"]:
             label = translation_models.find(j.get("mt")).label.partition(" · ")[0]
             j.update(message="Đang nạp " + label, progress=max(start, j["progress"]))
-            with translator(
-                j.get("mt"), cues, j["prompt"], self.cancel, j.get("temperature")
-            ) as model:
-                for batch in model.batches(list(j["pending"])):
-                    if self.cancel.is_set():
-                        raise InterruptedError
-                    done = j["total"] - len(j["pending"])
-                    j.update(
-                        message=f"{label} · {done}/{j['total']} câu",
-                        progress=start + round((99 - start) * done / j["total"]),
-                    )
-                    translate_batch(cues, batch, model)
-                    with self.lock:
-                        j["pending"] = j["pending"][len(batch) :]
-                        self.persist(j)
+            # A model reads the film without its doubtful lines, so they cannot mislead it.
+            wanted = set(j["pending"])
+            rows = [c for i, c in enumerate(cues) if i in wanted or not doubtful(cues, i)]
+            place = {c["id"]: k for k, c in enumerate(rows)}
+            began = time.monotonic()
+            try:
+                with translator(
+                    j.get("mt"), rows, j["prompt"], self.cancel, j.get("temperature")
+                ) as model:
+                    for batch in model.batches([place[cues[i]["id"]] for i in j["pending"]]):
+                        if self.cancel.is_set():
+                            raise InterruptedError
+                        done = j["total"] - len(j["pending"])
+                        j.update(
+                            message=f"{label} · {done}/{j['total']} câu",
+                            progress=start + round((99 - start) * done / j["total"]),
+                        )
+                        translate_batch(rows, batch, model, cues)
+                        with self.lock:
+                            j["pending"] = j["pending"][len(batch) :]
+                            self.persist(j)
+            finally:
+                j["took"] = round(j.get("took", 0) + time.monotonic() - began)
+        shown = in_film(cues)
         for key, name in (("vi", "sub.vi.srt"), ("full", "full.vi.srt")):
-            if all(c[key].strip() for c in cues):
-                write(folder / name, make_srt(cues, key, 0, end))
+            if any(c[key].strip() for c in shown):
+                write(folder / name, make_srt(shown, key, 0, end))
 
     def close(self):
         with self.lock:

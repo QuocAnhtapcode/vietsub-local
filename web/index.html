@@ -179,7 +179,9 @@
         <section class="card" id="cueCard" aria-label="Phụ đề">
           <div id="cueBar">
             <input id="search" type="search" placeholder="Tìm lời thoại" aria-label="Tìm lời thoại" />
-            <label class="check"><input type="checkbox" id="only" /><span id="onlyLabel"></span></label>
+            <label class="check" title="Mặc định các câu này bị bỏ khỏi phim. Đánh dấu “Dùng câu này” ở câu muốn giữ"
+              ><input type="checkbox" id="only" /><span id="onlyLabel"></span
+            ></label>
             <small id="count"></small>
             <span id="state" role="status"></span>
             <button id="undo" title="Hoàn tác · Ctrl+Z" aria-label="Hoàn tác" disabled>↶</button
@@ -250,7 +252,7 @@
         <label>Dịch lại từ câu <input type="number" id="firstCue" min="1" /></label>
         <label>đến <input type="number" id="lastCue" min="1" /></label>
         <button id="rerun">Dịch lại</button>
-        <small>Bỏ qua câu đã khóa.</small>
+        <small>Bỏ qua câu đã khóa và câu nghe không chắc.</small>
       </div>
       <div class="menu">
         <button id="open">Mở tệp phụ đề SRT<small>Dùng phụ đề có sẵn thay vì chép lời</small></button>

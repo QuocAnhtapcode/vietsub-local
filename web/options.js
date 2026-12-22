@@ -4,6 +4,7 @@ const options = (() => {
   let models = [],
     translators = [];
   const label = (id) => models.find((m) => m.id === id)?.label || id || '';
+  const translator = (id) => translators.find((m) => m.id === id)?.label.split(' · ')[0] || '';
   const LANGUAGES = { ja: 'Nhật', en: 'Anh' };
   /* Every model with every language it hears, Japanese first. */
   const spoken = () =>
@@ -101,5 +102,5 @@ const options = (() => {
   more.addEventListener('click', (e) => {
     if (e.target === more || e.target.closest('.menu button, #rerun')) more.close();
   });
-  return { offer, speech, translation, recall, label };
+  return { offer, speech, translation, recall, label, translator };
 })();

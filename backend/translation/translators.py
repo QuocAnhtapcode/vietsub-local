@@ -4,11 +4,11 @@ import json
 from contextlib import contextmanager
 
 import languages
+from cues import READ
 from translation import models
 from translation.llama import Server, serve
 from translation.prompts import RULES
 from translation.script import (
-    READ,
     SCRIPT_TOKENS,
     groups,
     hold,
@@ -35,9 +35,15 @@ class Gemma:
     """Reads the whole script, then answers in JSON so that lines cannot shift."""
 
     def __init__(self, server, cues, sheet, temperature=0.2):
-        self.server, self.cues, self.sheet = server, cues, sheet
+        self.server, self.cues, self.sheet, self.style = server, cues, sheet, ""
         self.temperature = temperature
-        self.rules = RULES[languages.spoken(cues)]
+        spoken = languages.spoken(cues)
+        self.rules = RULES[spoken]
+        if spoken == "ja":
+            # Beside the lines the style counts for more than before a whole script. English
+            # lines were already good, and gained nothing from it.
+            self.sheet, _, style = sheet.partition("\nVăn phong:")
+            self.style = "\n\nVăn phong:" + style if style.strip() else ""
         lines = [line(c) for c in cues]
         ratio = server.size("\n".join(lines)) / max(1, sum(map(len, lines)) + len(lines))
         self.lines = lines
@@ -83,7 +89,7 @@ class Gemma:
             )
             text += "\n\n"
         text += "Dịch các câu sau sang tiếng Việt. Trả về JSON, khóa là mã câu:\n"
-        text += "\n".join(f"[{cues[i]['id']}] {original(cues[i])}" for i in batch)
+        text += "\n".join(f"[{cues[i]['id']}] {original(cues[i])}" for i in batch) + self.style
         found = self.json(self.system(batch[0]), text, [cues[i]["id"] for i in batch])
         good = {}
         for i in batch:
@@ -187,12 +193,14 @@ def translator(identifier, cues, sheet, cancel, temperature=None):
         yield engine(Server(at, cancel), cues, sheet, heat)
 
 
-def translate_batch(cues, batch, engine):
+def translate_batch(cues, batch, engine, film=None):
+    """Translate some of `cues`. When those leave lines out, `film` is the whole list."""
     full = engine.translate(batch)
-    # Time to read the whole translation, before anything is cut from it.
+    # Time to read the whole translation, before anything is cut from it. A line that was left
+    # out keeps its time, so a person can still add it.
     for i in batch:
         if full.get(cues[i]["id"]):
-            hold(cues, i, full[cues[i]["id"]])
+            hold(film or cues, cues[i]["id"] - 1, full[cues[i]["id"]])
     long = [i for i in batch if too_long(full.get(cues[i]["id"], ""), cues[i])]
     brief = engine.shorten(long, full) if long else {}
     for i in batch:

@@ -96,6 +96,22 @@ Có thể xuất tiếng Việt, lời gốc hoặc cả hai. Phim nằm trong t
 - Mọi chỉnh sửa tự lưu vào một bản riêng. Bản máy tạo ra vẫn còn trong danh sách **Phim đã làm**.
 - Một câu có hai ô **Chữ hiện trên phim** và **Bản dịch đầy đủ** nghĩa là máy đã rút gọn cho kịp đọc. Hãy so hai ô, vì câu rút gọn có thể mất ý.
 
+### Câu cần kiểm tra
+
+Thiếu một câu đỡ hại hơn hiện một câu sai. Vì vậy câu nào máy gắn nhãn **cần kiểm tra** thì mặc định **bị bỏ**: không hiện trên phim và không được xuất. Trong danh sách, câu đó có viền nét đứt.
+
+| Nhãn | Nghĩa là |
+|---|---|
+| Nghe không chắc | Máy chép lời gần như phải đoán. Câu này cũng không được dịch |
+| Lặp câu trước | Lời gốc giống hệt câu ngay trước. Câu này cũng không được dịch |
+| Đọc không kịp | Bản dịch quá dài so với thời gian hiện |
+| Chưa dịch được, Thiếu bản dịch | Model không trả lời được câu này |
+| Lời gốc đã sửa, nên dịch lại | Bản dịch không còn khớp với lời gốc |
+
+- **Muốn dùng câu nào**, đánh dấu **Dùng câu này** ở câu đó. Câu chưa dịch sẽ được dịch ngay.
+- **Muốn xem riêng các câu này**, đánh dấu **Cần kiểm tra** phía trên danh sách.
+- Câu bạn tự gõ và câu mở từ tệp SRT luôn được dùng.
+
 ### Phím tắt
 
 | Phím | Việc |
@@ -118,7 +134,7 @@ Mọi thứ đã đặt sẵn, chỉ đổi khi kết quả chưa như ý.
 - **Giao diện:** Theo máy, Sáng hoặc Tối. Nút mặt trăng, mặt trời ở góc phải đổi nhanh giữa hai kiểu.
 - **Dịch bằng:** Gemma 4 12B là mặc định. Gemma 4 26B là tùy chọn nâng cao và cho bản dịch tốt hơn 12B trong các lần thử của dự án. Nếu chưa tải, chạy lại `setup.cmd`. Hy-MT3 nhanh hơn 12B khoảng 3 lần, với phim Anh chất lượng gần ngang, với phim Nhật kém hơn rõ.
 - **Temperature:** thấp thì bám câu gốc, cao thì câu đa dạng hơn nhưng dễ thêm ý.
-- **Dịch lại từ câu … đến …:** dùng sau khi sửa hồ sơ. Máy cho bạn so bản cũ và bản mới trước khi chọn.
+- **Dịch lại từ câu … đến …:** dùng sau khi sửa hồ sơ hoặc đổi model. Máy bỏ qua câu đã khóa và câu nghe không chắc, rồi cho bạn so bản cũ và bản mới trước khi chọn.
 - **Mở tệp phụ đề SRT:** dịch phụ đề Nhật hoặc Anh có sẵn, không cần phim.
 - **Làm cả thư mục:** tự xếp hàng mọi phim MP4 chưa có phụ đề trong một thư mục. Mỗi phim vẫn dừng ở bước duyệt hồ sơ. Duyệt được khi cả hàng đợi đã xong.
 - **So sánh model chép lời:** chạy nhiều model trên một phim rồi xem chúng nghe khác nhau ở đâu.
@@ -145,6 +161,8 @@ Ví dụ: `trang trọng, câu ngắn, giữ nguyên thuật ngữ chuyên ngàn
 **Trình duyệt không phát được phim.** Bạn vẫn chép lời, dịch và xuất bình thường.
 
 **Phim bị bỏ qua khi làm cả thư mục.** Phim đã có luồng phụ đề, không phải MP4, hoặc có nhiều luồng tiếng không rõ ngôn ngữ. Dòng thông báo trong **Tùy chọn** cho biết phim nào cần mở tay.
+
+**Phim thiếu vài câu thoại.** Đó là các câu cần kiểm tra, mặc định bị bỏ. Xem [Câu cần kiểm tra](#câu-cần-kiểm-tra) để thêm lại.
 
 **Bản dịch sai xưng hô khắp phim.** Sửa hồ sơ phim rồi dùng **Dịch lại** cho cả phim trong **Tùy chọn**.
 
@@ -181,7 +199,7 @@ backend/
   server.py         Máy chủ HTTP, điểm khởi chạy
   session.py        Phim đang mở, hộp chọn tệp, xuất phim
   projects.py       Hàng đợi, phiên bản, duyệt hồ sơ, theo dõi thư mục
-  cues.py           Kiểm tra danh sách câu nhận từ trang
+  cues.py           Kiểm tra danh sách câu, quyết định câu nào lên phim
   languages.py      Các ngôn ngữ nguồn
   runtime.py        Đường dẫn và tiến trình con
   download.py       Tải mọi thứ còn thiếu, setup.cmd gọi tệp này
@@ -233,7 +251,7 @@ Các thư mục `data`, `output`, `projects`, `models`, `tools`, `venv` chỉ n�
 2. **Tìm tiếng người.** Silero VAD chấm điểm từng 32 mili giây. Trạng thái nhớ được đặt lại mỗi 10 giây, vì sau vài phút tiếng ồn dày nó kẹt ở mức "không có ai nói" và làm mất cả đoạn phim sau.
 3. **Nhận ngôn ngữ.** Whisper large-v3-turbo nghe 12 đoạn rải khắp phim. Chỉ kết luận tiếng Anh khi điểm cao hơn gấp đôi tiếng Nhật, vì tiếng ồn và nhạc cho điểm cả hai.
 4. **Chép lời.** whisper-ja 1.5B cho tiếng Nhật, large-v3-turbo cho tiếng Anh, nghe từng đoạn liền mạch tối đa 28 giây. Đoạn bị lặp chữ được nghe lại một lần với điều kiện cấm lặp.
-5. **Lọc.** Bỏ câu Whisper hay bịa khi gặp tiếng ồn ("Thanks for watching"), chuỗi lặp, âm thanh không có lời, và tiếng đáp ngắn không có ai nói gần đó. Câu nghe không chắc được giữ lại và đánh dấu.
+5. **Lọc.** Bỏ câu Whisper hay bịa khi gặp tiếng ồn ("Thanks for watching"), chuỗi lặp, âm thanh không có lời, và tiếng đáp ngắn không có ai nói gần đó. Câu nghe không chắc được giữ trong danh sách, nhưng mặc định không được dịch và không lên phim.
 6. **Cắt câu.** Cắt ở khoảng lặng trên 1 giây, câu không hiện quá 6 giây. Câu tiếng Anh không quá 84 ký tự và được giữ trên màn hình đủ lâu để đọc.
 
 ### Hồ sơ phim và dịch
@@ -246,6 +264,8 @@ Gemma 4 đọc lời thoại và điền một khuôn JSON cố định gồm b�
 | **Gemma 4 26B** QAT Q4_0 (tùy chọn nâng cao) | Dịch theo lô 16 câu như bản 12B. Đây là model MoE, phần không vừa bộ nhớ GPU nằm trong RAM | 0,2 |
 | **Hy-MT3 7B** Q4_K_M | Đọc hồ sơ, 8 câu trước đã dịch và 3 câu sau, theo mẫu chính thức của model | 0,15 |
 
+- **Câu nghe không chắc hoặc lặp câu trước** không được đưa cho model đọc, kể cả khi soạn hồ sơ, để khỏi kéo sai ý các câu khác.
+- **Văn phong** của phim Nhật được Gemma đọc ngay sau các câu cần dịch. Đặt trước cả kịch bản thì tác dụng yếu hơn. Phim Anh không cần vì thử không thấy lợi.
 - **Phim dài** hơn khoảng 13.000 token được chia thành các phần chồng lên nhau, mỗi phần vẫn thấy lời thoại trước và sau nó.
 - **Câu hỏng** (thiếu, còn nguyên lời gốc, model từ chối) được gửi lại với ít câu hơn. Vẫn hỏng thì giữ nguyên và đánh dấu.
 - **Thời gian hiện** được kéo dài vào khoảng lặng sau lời nói cho đủ đọc bản dịch: ít nhất 1 giây, thêm tối đa 2 giây, không quá 7 giây và luôn dừng trước câu sau 0,1 giây.
@@ -273,7 +293,11 @@ Bản mới được tạo trong thư mục tạm rồi kiểm tra thời lượ
 | `full` | Bản dịch đầy đủ |
 | `vi` | Chữ hiện trên phim |
 | `conf` | Độ tin cậy khi nghe, dưới -1 là không chắc |
-| `locked`, `warning` | Câu đã khóa, lý do cần kiểm tra |
+| `locked` | Câu đã khóa |
+| `keep` | Câu cần kiểm tra mà người dùng đã thêm vào phim |
+| `warning` | Lý do cần kiểm tra do bước dịch ghi lại |
+
+`sub.vi.srt` và `full.vi.srt` chỉ gồm câu có trên phim, còn `sub.ja.srt` đủ mọi câu máy nghe được. Câu nào lên phim do `in_film` trong `cues.py` và `issue` trong `cues.js` quyết định, hai bên phải giống nhau.
 
 Một phim đi qua các trạng thái: `queued` → `running` → `review` (chờ duyệt hồ sơ) → `queued` → `running` → `done`. Ngoài ra có `paused` và `error`, cả hai đều tiếp tục được.
 

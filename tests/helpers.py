@@ -8,9 +8,16 @@ from cues import check_cues
 
 
 def cues(n=3):
+    """Lines that differ from their neighbours: a repeated one would be left out of the film."""
     return check_cues(
         [
-            {"a": i * 2000, "b": i * 2000 + 1300, "ja": "もしもし", "vi": "", "full": ""}
+            {
+                "a": i * 2000,
+                "b": i * 2000 + 1300,
+                "ja": "もしもし" + "。" * (i % 2),
+                "vi": "",
+                "full": "",
+            }
             for i in range(n)
         ]
     )

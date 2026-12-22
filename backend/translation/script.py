@@ -3,8 +3,9 @@
 import math
 import re
 
+from cues import READ
+
 SCRIPT_TOKENS = 13000  # What is left of Gemma's context after the sheet, the batch and the answer.
-READ = 18  # Characters of a subtitle that a viewer reads in a second.
 REFUSED = re.compile(
     r"không thể (dịch|hỗ trợ|đáp ứng|thực hiện) (nội dung|yêu cầu|câu)|mô hình ngôn ngữ|\bas an AI\b",
     re.IGNORECASE,
